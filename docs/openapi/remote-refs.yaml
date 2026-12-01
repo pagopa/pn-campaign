@@ -7,6 +7,8 @@ components:
     ############################################################################################
     ###                     PARAMETRI DI AUTENTICAZIONE E AUTORIZZAZIONE                     ###
     ############################################################################################
+    cxIdAuthFleet:
+      $ref: 'https://raw.githubusercontent.com/pagopa/pn-auth-fleet/054504a21758f2b3872cfc0ec3246265a8e9f943/docs/openapi/authenticationParameters-v1.yaml#/components/parameters/cxIdAuthFleet'
 
   schemas:
     ############################################################################################

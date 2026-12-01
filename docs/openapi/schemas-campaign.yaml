@@ -199,3 +199,80 @@ components:
           format: date-time
           description: Data e ora di fine campagna in formato UTC.
           example: 2026-12-31T23:59:59Z
+
+    NewCampaignRequestV1:
+      description: I campi utilizzati per la creazione di una nuova Campagna.
+      type: object
+      required:
+        - campaignId
+        - title
+        - descriptionScope
+        - startDate
+        - endDate
+        - senderContact
+        - serviceId
+        - serviceName
+        - sensitiveContent
+        - stopOnViewed
+        - stopOnPaid
+        - taxonomyCode
+        - contacts
+      properties:
+        campaignId:
+          description: Identificativo univoco della campagna.
+          type: string
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        title:
+          description: Titolo sintetico della campagna.
+          type: string
+          # wide range of characters
+          pattern: ^.*$
+          maxLength: 256
+        descriptionScope:
+          description: Descrizione estesa dello scopo della campagna.
+          type: string
+        startDate:
+          description: Data e ora di inizio campagna in formato UTC.
+          type: string
+          format: date-time
+          example: '2026-02-01T00:00:00Z'
+        endDate:
+          description: Data e ora di fine campagna in formato UTC.
+          type: string
+          format: date-time
+          example: '2026-12-31T23:59:59Z'
+        senderContact:
+          description: Recapito del mittente associato alla campagna.
+          type: string
+          example: contact@example.com
+        serviceId:
+          description: Identificativo del servizio applicativo associato.
+          type: string
+        serviceName:
+          description: Nome del servizio applicativo associato.
+          type: string
+        sensitiveContent:
+          description: Indica se la campagna tratta contenuti sensibili.
+          type: boolean
+        stopOnViewed:
+          description: Se true, il workflow si interrompe al primo evento di visualizzazione.
+          type: boolean
+        stopOnPaid:
+          description: Se true, il workflow si interrompe al primo evento di pagamento.
+          type: boolean
+        taxonomyCode:
+          description: Codice di tassonomia associato alla campagna.
+          type: string
+        contacts:
+          description: Elenco dei recapiti associati alla campagna.
+          type: array
+          items:
+            type: string
+
+    NewCampaignResponseV1:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/Campaign'
+        - type: object
