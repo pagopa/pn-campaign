@@ -206,17 +206,11 @@ components:
       required:
         - campaignId
         - title
-        - descriptionScope
         - startDate
-        - endDate
-        - senderContact
-        - serviceId
-        - serviceName
-        - sensitiveContent
+        - workflowId
         - stopOnViewed
         - stopOnPaid
         - taxonomyCode
-        - contacts
       properties:
         campaignId:
           description: Identificativo univoco della campagna.
@@ -237,12 +231,10 @@ components:
           description: Data e ora di inizio campagna in formato UTC.
           type: string
           format: date-time
-          example: '2026-02-01T00:00:00Z'
         endDate:
           description: Data e ora di fine campagna in formato UTC.
           type: string
           format: date-time
-          example: '2026-12-31T23:59:59Z'
         senderContact:
           description: Recapito del mittente associato alla campagna.
           type: string
@@ -256,6 +248,9 @@ components:
         sensitiveContent:
           description: Indica se la campagna tratta contenuti sensibili.
           type: boolean
+        workflowId:
+          description: Identificativo del workflow associato alla campagna.
+          type: string
         stopOnViewed:
           description: Se true, il workflow si interrompe al primo evento di visualizzazione.
           type: boolean
