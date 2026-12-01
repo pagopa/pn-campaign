@@ -251,6 +251,9 @@ components:
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
+        workflowVersion:
+          description: Versione del workflow associato alla campagna.
+          type: string
         stopOnViewed:
           description: Se true, il workflow si interrompe al primo evento di visualizzazione.
           type: boolean
