@@ -1,3 +1,3 @@
-# pn-template-ms-be
+# pn-campaign
 
-A template project for a new PN backend microservice 
+
