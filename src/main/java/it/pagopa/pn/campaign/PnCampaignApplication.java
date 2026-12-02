@@ -1,19 +1,23 @@
 package it.pagopa.pn.campaign;
 
+import it.pagopa.pn.commons.configs.listeners.TaskIdApplicationListener;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootApplication
+@EnableScheduling
 public class PnCampaignApplication {
 
 
-    public static void main(String[] args) {
-        SpringApplication.run(PnCampaignApplication.class, args);
+    static void main(String[] args) {
+        SpringApplication app = new SpringApplication(PnCampaignApplication.class);
+        app.addListeners(new TaskIdApplicationListener());
+        app.run(args);
     }
-
 
     @RestController
     @RequestMapping("/")
