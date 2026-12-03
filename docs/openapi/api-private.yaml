@@ -30,7 +30,7 @@ tags:
     description: API private per l'accesso alle informazioni delle campagne da parte dei microservizi client
 
 paths:
-  /campaign-private/v1/senders/{senderId}:
+  /campaign-private/senders/{senderId}/campaigns:
     get:
       tags:
         - Campaigns
@@ -63,7 +63,7 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  /campaign-private/v1/senders/{senderId}/campaigns/{campaignId}:
+  /campaign-private/senders/{senderId}/campaigns/{campaignId}:
     get:
       tags:
         - Campaigns

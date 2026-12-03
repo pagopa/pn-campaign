@@ -82,7 +82,107 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
+    ###########################################################################################
+    ###                             RECUPERO WORKFLOW TEMPLATE                              ###
+    ###########################################################################################
+
+  "/campaign/v1/workflowtemplate":
+    get:
+      summary: Recupero lista workflow template
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
+      tags:
+        - listWorkflowTemplate
+      operationId: listWorkflowTemplateV1
+      parameters: # NO EXTERNAL
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/ListWorkflowTemplateResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403': # ONLY EXTERNAL
+          description: Forbidden                                  # ONLY EXTERNAL
+          content: # ONLY EXTERNAL
+            application/problem+json: # ONLY EXTERNAL
+              schema: # ONLY EXTERNAL
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'               # ONLY EXTERNAL
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  "/campaign/v1/workflowtemplate/{workflowId}":
+    get:
+      summary: Recupero lista workflow template
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
+      tags:
+        - listWorkflowTemplate
+      operationId: listWorkflowTemplateV1
+      parameters: # NO EXTERNAL
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
+        - $ref: '#/components/parameters/pathWorkflowId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/WorkflowTemplateElementV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403': # ONLY EXTERNAL
+          description: Forbidden                                  # ONLY EXTERNAL
+          content: # ONLY EXTERNAL
+            application/problem+json: # ONLY EXTERNAL
+              schema: # ONLY EXTERNAL
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'               # ONLY EXTERNAL
+        '409':
+          description: Conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
 components:
+  parameters:
+    pathWorkflowId:
+      name: workflowId
+      in: path
+      description: Identificativo del workflow template.
+      required: true
+      schema:
+        type: string
+        pattern: ^[ -~]*$
+        maxLength: 256
+
   securitySchemes:        # ONLY EXTERNAL
     ApiKeyAuth:           # ONLY EXTERNAL
       type: apiKey        # ONLY EXTERNAL

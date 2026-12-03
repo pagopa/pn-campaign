@@ -206,10 +206,7 @@ components:
       required:
         - campaignId
         - title
-        - startDate
         - workflowId
-        - stopOnViewed
-        - stopOnPaid
         - taxonomyCode
       properties:
         campaignId:
@@ -254,12 +251,6 @@ components:
         workflowVersion:
           description: Versione del workflow associato alla campagna.
           type: string
-        stopOnViewed:
-          description: Se true, il workflow si interrompe al primo evento di visualizzazione.
-          type: boolean
-        stopOnPaid:
-          description: Se true, il workflow si interrompe al primo evento di pagamento.
-          type: boolean
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
@@ -274,3 +265,42 @@ components:
       allOf:
         - $ref: '#/components/schemas/Campaign'
         - type: object
+
+    ListWorkflowTemplateResponseV1:
+      description: Elenco dei template di workflow
+      type: array
+      items:
+        $ref: '#/components/schemas/WorkflowTemplateElementV1'
+
+    WorkflowTemplateElementV1:
+      type: object
+      required:
+        - workflowId
+        - version
+      properties:
+        workflowId:
+          description: Identificativo univoco del workflow template.
+          type: string
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        version:
+          description: Versione del workflow template.
+          type: string
+          pattern: ^\d{5}$
+          maxLength: 5
+        description:
+          description: Descrizione del workflow template.
+          type: string
+        stopOnPaid:
+          description: Indica se il workflow si interrompe al primo evento di pagamento.
+          type: boolean
+        stopOnViewed:
+          description: Indica se il workflow si interrompe al primo evento di visualizzazione.
+          type: boolean
+        workflow:
+          description: Definizione del workflow.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/Workflow'
+            - type: object
