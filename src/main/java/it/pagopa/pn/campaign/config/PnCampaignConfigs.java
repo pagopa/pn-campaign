@@ -9,11 +9,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 @Configuration
-@ConfigurationProperties( prefix = "pn.campaign")
+@ConfigurationProperties(prefix = "pn.campaign")
 @Data
 @Import({SharedAutoConfiguration.class})
 @Slf4j
 public class PnCampaignConfigs {
+
+    private final Dao campaignDAO;
+
+    @Data
+    public static class Dao {
+        private String campaignsTableName;
+    }
 
     @PostConstruct
     public void init() {

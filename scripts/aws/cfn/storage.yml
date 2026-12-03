@@ -39,5 +39,5 @@ Resources:
 
 Outputs:
 
-  EcsLogGroup:
+  EcsCampaignLogGroup:
     Value: !GetAtt PnCampaignLogGroup.Outputs.LogGroupName
