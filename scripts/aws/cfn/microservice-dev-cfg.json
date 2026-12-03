@@ -6,7 +6,7 @@
     "MaxTasksNumber": "1",
     "AutoscalingThreshold": "650",
     "ConsumedQueueMessagePerMinute": "3000",
-    "PnCronAnalyzer": "* */1 * * * *",
+    "PnCronAnalyzer": "-",
     "WireTapLogActivation": "false",
     "MountEfs": "false",
     "CampaignsTableName": "pn-Campaigns"
