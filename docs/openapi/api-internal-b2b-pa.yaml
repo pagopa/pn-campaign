@@ -27,7 +27,7 @@ tags:
       Invocazioni per sapere lo stato di Piattaforma Notifiche # il servizio è ancora in fase di sviluppo
   - name: Campaign
     description: >-
-      Invocazioni per la creazione di una nuova campagna
+      Invocazioni per la gestione del ciclo di vita delle campagne
   - name: WorkflowTemplate
     description: >-
       Invocazioni per il recupero dei workflow template disponibili
@@ -86,6 +86,166 @@ paths:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
     ###########################################################################################
+    ###                                 GESTIONE CAMPAGNE                                   ###
+    ###########################################################################################
+
+  "/campaign/v1/{campaignId}/activation":
+    post:
+      summary: Attivazione campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per attivare una campagna in stato DRAFT.
+      tags:
+        - Campaign
+      operationId: activateCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - name: campaignId
+          in: path
+          required: true
+          description: Identificativo univoco della campagna.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  "/campaign/v1/{campaignId}":
+    patch:
+      summary: Modifica campagna aperta
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per modificare una campagna aperta.
+      tags:
+        - Campaign
+      operationId: updateOpenCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - name: campaignId
+          in: path
+          required: true
+          description: Identificativo univoco della campagna.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/UpdateOpenCampaignRequestV1"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  "/campaign/v1/{campaignId}/rescheduling":
+    post:
+      summary: Rescheduling end date campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per ripianificare la data di fine campagna.
+      tags:
+        - Campaign
+      operationId: rescheduleCampaignEndDateV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - name: campaignId
+          in: path
+          required: true
+          description: Identificativo univoco della campagna.
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/RescheduleCampaignEndDateRequestV1"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+    ###########################################################################################
     ###                             RECUPERO WORKFLOW TEMPLATE                              ###
     ###########################################################################################
 
@@ -129,7 +289,6 @@ components:
 
 security:                 # ONLY EXTERNAL
   - ApiKeyAuth: [] # use the same name as under securitySchemes    # ONLY EXTERNAL
-
 
 
 

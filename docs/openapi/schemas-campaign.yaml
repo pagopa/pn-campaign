@@ -253,6 +253,55 @@ components:
         - $ref: '#/components/schemas/Campaign'
         - type: object
 
+    UpdateOpenCampaignRequestV1:
+      description: Campi aggiornabili per la modifica di una campagna aperta.
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          description: Titolo sintetico della campagna.
+          type: string
+          # wide range of characters
+          pattern: ^.*$
+          maxLength: 256
+        descriptionScope:
+          description: Descrizione estesa dello scopo della campagna.
+          type: string
+        senderContact:
+          description: Recapito del mittente associato alla campagna.
+          type: string
+          example: contact@example.com
+        serviceId:
+          description: Identificativo del servizio applicativo associato.
+          type: string
+        serviceName:
+          description: Nome del servizio applicativo associato.
+          type: string
+        sensitiveContent:
+          description: Indica se la campagna tratta contenuti sensibili.
+          type: boolean
+        taxonomyCode:
+          description: Codice di tassonomia associato alla campagna.
+          type: string
+        workflowId:
+          description: Identificativo del workflow associato alla campagna.
+          type: string
+        workflowVersion:
+          description: Versione del workflow associato alla campagna.
+          type: string
+
+    RescheduleCampaignEndDateRequestV1:
+      description: Payload per la ripianificazione della data di fine campagna.
+      type: object
+      required:
+        - endDate
+      properties:
+        endDate:
+          type: string
+          format: date-time
+          description: Nuova data e ora di fine campagna, rappresentata come Instant.
+          example: '2026-12-31T23:59:59Z'
+
     ListWorkflowTemplateResponseV1:
       description: Elenco dei template di workflow
       type: array
