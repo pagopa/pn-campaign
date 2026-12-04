@@ -25,9 +25,12 @@ tags:
   - name: HealthCheck
     description: >-
       Invocazioni per sapere lo stato di Piattaforma Notifiche # il servizio è ancora in fase di sviluppo
-  - name: NewCampaign
+  - name: Campaign
     description: >-
       Invocazioni per la creazione di una nuova campagna
+  - name: WorkflowTemplate
+    description: >-
+      Invocazioni per il recupero dei workflow template disponibili
 
 paths:
     ###########################################################################################
@@ -40,7 +43,7 @@ paths:
       description: |-
         Operazione utilizzata dalla Pubblica Amministrazione per richiedere la creazione di una campagna.
       tags:
-        - NewCampaign
+        - Campaign
       operationId: createNewCampaignV1
       parameters: # NO EXTERNAL
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
@@ -86,13 +89,13 @@ paths:
     ###                             RECUPERO WORKFLOW TEMPLATE                              ###
     ###########################################################################################
 
-  "/campaign/v1/workflowtemplate":
+  "/campaign/v1/workflow-template":
     get:
       summary: Recupero lista workflow template
       description: |-
         Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
       tags:
-        - listWorkflowTemplate
+        - WorkflowTemplate
       operationId: listWorkflowTemplateV1
       parameters: # NO EXTERNAL
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
@@ -103,20 +106,8 @@ paths:
             application/json:
               schema:
                 $ref: "./schemas-campaign.yaml#/components/schemas/ListWorkflowTemplateResponseV1"
-        '400':
-          description: Bad request
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '403': # ONLY EXTERNAL
-          description: Forbidden                                  # ONLY EXTERNAL
-          content: # ONLY EXTERNAL
-            application/problem+json: # ONLY EXTERNAL
-              schema: # ONLY EXTERNAL
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'               # ONLY EXTERNAL
-        '409':
-          description: Conflict
+        '403':
+          description: Forbidden
           content:
             application/problem+json:
               schema:
@@ -128,17 +119,18 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  "/campaign/v1/workflowtemplate/{workflowId}":
+  "/campaign/v1/workflow-template/{workflowId}":
     get:
-      summary: Recupero lista workflow template
+      summary: Recupero dettaglio workflow template
       description: |-
-        Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
+        Operazione utilizzata dalla Pubblica Amministrazione per richiedere il dettaglio del workflow template.
       tags:
-        - listWorkflowTemplate
-      operationId: listWorkflowTemplateV1
-      parameters: # NO EXTERNAL
+        - WorkflowTemplate
+      operationId: getWorkflowTemplateV1
+      parameters:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
         - $ref: '#/components/parameters/pathWorkflowId'
+        - $ref: '#/components/parameters/version'
       responses:
         '200':
           description: OK
@@ -152,14 +144,14 @@ paths:
             application/problem+json:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '403': # ONLY EXTERNAL
-          description: Forbidden                                  # ONLY EXTERNAL
-          content: # ONLY EXTERNAL
-            application/problem+json: # ONLY EXTERNAL
-              schema: # ONLY EXTERNAL
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'               # ONLY EXTERNAL
-        '409':
-          description: Conflict
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not Found
           content:
             application/problem+json:
               schema:
@@ -182,6 +174,14 @@ components:
         type: string
         pattern: ^[ -~]*$
         maxLength: 256
+
+    version:
+      name: version
+      in: query
+      required: false
+      description: Versione del workflow template. Se non specificata, viene impostata la versione più recente.
+      schema:
+        type: string
 
   securitySchemes:        # ONLY EXTERNAL
     ApiKeyAuth:           # ONLY EXTERNAL

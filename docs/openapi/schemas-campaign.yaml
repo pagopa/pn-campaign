@@ -300,7 +300,7 @@ components:
           type: boolean
         workflow:
           description: Definizione del workflow.
-          type: object
+          type: array
           allOf:
             - $ref: '#/components/schemas/Workflow'
             - type: object
