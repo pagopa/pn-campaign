@@ -119,69 +119,7 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  "/campaign/v1/workflow-template/{workflowId}":
-    get:
-      summary: Recupero dettaglio workflow template
-      description: |-
-        Operazione utilizzata dalla Pubblica Amministrazione per richiedere il dettaglio del workflow template.
-      tags:
-        - WorkflowTemplate
-      operationId: getWorkflowTemplateV1
-      parameters:
-        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
-        - $ref: '#/components/parameters/pathWorkflowId'
-        - $ref: '#/components/parameters/version'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "./schemas-campaign.yaml#/components/schemas/WorkflowTemplateElementV1"
-        '400':
-          description: Bad request
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '403':
-          description: Forbidden
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '404':
-          description: Not Found
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '500':
-          description: Internal error
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-
 components:
-  parameters:
-    pathWorkflowId:
-      name: workflowId
-      in: path
-      description: Identificativo del workflow template.
-      required: true
-      schema:
-        type: string
-        pattern: ^[ -~]*$
-        maxLength: 256
-
-    version:
-      name: version
-      in: query
-      required: false
-      description: Versione del workflow template. Se non specificata, viene impostata la versione più recente.
-      schema:
-        type: string
 
   securitySchemes:        # ONLY EXTERNAL
     ApiKeyAuth:           # ONLY EXTERNAL

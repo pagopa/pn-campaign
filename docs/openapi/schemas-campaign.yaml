@@ -224,14 +224,6 @@ components:
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
           type: string
-        startDate:
-          description: Data e ora di inizio campagna in formato UTC.
-          type: string
-          format: date-time
-        endDate:
-          description: Data e ora di fine campagna in formato UTC.
-          type: string
-          format: date-time
         senderContact:
           description: Recapito del mittente associato alla campagna.
           type: string
@@ -245,20 +237,15 @@ components:
         sensitiveContent:
           description: Indica se la campagna tratta contenuti sensibili.
           type: boolean
+        taxonomyCode:
+          description: Codice di tassonomia associato alla campagna.
+          type: string
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
         workflowVersion:
           description: Versione del workflow associato alla campagna.
           type: string
-        taxonomyCode:
-          description: Codice di tassonomia associato alla campagna.
-          type: string
-        contacts:
-          description: Elenco dei recapiti associati alla campagna.
-          type: array
-          items:
-            type: string
 
     NewCampaignResponseV1:
       type: object
