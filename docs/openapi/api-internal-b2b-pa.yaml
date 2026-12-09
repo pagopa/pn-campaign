@@ -37,7 +37,43 @@ paths:
     ###                                 CREAZIONE CAMPAGNE                                  ###
     ###########################################################################################
 
-  "/campaign/v1/requests":
+  "/campaign/v1/campaigns":
+    get:
+      summary: Recupero lista campagne
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per recuperare la lista paginata delle campagne.
+      tags:
+        - Campaign
+      operationId: listCampaignsV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/PageSizeParam'
+        - $ref: './parameters-campaign.yaml#/components/parameters/NextPagesKeyParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignSearchResponseV1'
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
     post:
       summary: Richiesta creazione campagna
       description: |-
@@ -89,7 +125,7 @@ paths:
     ###                                 GESTIONE CAMPAGNE                                   ###
     ###########################################################################################
 
-  "/campaign/v1/{campaignId}/activation":
+  "/campaign/v1/campaigns/{campaignId}/activation":
     post:
       summary: Attivazione campagna
       description: |-
@@ -137,7 +173,55 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  "/campaign/v1/{campaignId}":
+  "/campaign/v1/campaigns/{campaignId}":
+    get:
+      summary: Recupero dettaglio campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per recuperare il dettaglio di una campagna.
+      tags:
+        - Campaign
+      operationId: getCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - name: campaignId
+          in: path
+          required: true
+          description: Identificativo univoco della campagna.
+          schema:
+            type: string
+        - $ref: './parameters-campaign.yaml#/components/parameters/StronglyParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/Campaign"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
     patch:
       summary: Modifica campagna aperta
       description: |-
@@ -191,7 +275,7 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  "/campaign/v1/{campaignId}/rescheduling":
+  "/campaign/v1/campaigns/{campaignId}/rescheduling":
     post:
       summary: Rescheduling end date campagna
       description: |-
@@ -280,6 +364,27 @@ paths:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
 components:
+  schemas:
+    CampaignSearchResponseV1:
+      type: object
+      description: Risposta paginata della ricerca campagne.
+      required:
+        - resultsPage
+        - moreResult
+      properties:
+        resultsPage:
+          type: array
+          description: Campagne appartenenti alla pagina corrente.
+          items:
+            $ref: './schemas-campaign.yaml#/components/schemas/CampaignSummary'
+        moreResult:
+          type: boolean
+          description: Indica se sono presenti ulteriori pagine di risultati.
+        nextPagesKey:
+          type: string
+          description: >-
+            Chiave da usare per richiedere la pagina successiva.
+            Assente quando moreResult è false.
 
   securitySchemes:        # ONLY EXTERNAL
     ApiKeyAuth:           # ONLY EXTERNAL
@@ -289,6 +394,5 @@ components:
 
 security:                 # ONLY EXTERNAL
   - ApiKeyAuth: [] # use the same name as under securitySchemes    # ONLY EXTERNAL
-
 
 
