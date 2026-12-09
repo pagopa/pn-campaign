@@ -136,12 +136,13 @@ paths:
       operationId: activateCampaignV1
       parameters:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
-        - name: campaignId
-          in: path
-          required: true
-          description: Identificativo univoco della campagna.
-          schema:
-            type: string
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
+        required: true
       responses:
         '200':
           description: OK
@@ -184,12 +185,7 @@ paths:
       operationId: getCampaignV1
       parameters:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
-        - name: campaignId
-          in: path
-          required: true
-          description: Identificativo univoco della campagna.
-          schema:
-            type: string
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
         - $ref: './parameters-campaign.yaml#/components/parameters/StronglyParam'
       responses:
         '200':
@@ -232,12 +228,7 @@ paths:
       operationId: updateOpenCampaignV1
       parameters:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
-        - name: campaignId
-          in: path
-          required: true
-          description: Identificativo univoco della campagna.
-          schema:
-            type: string
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
       requestBody:
         content:
           application/json:
@@ -286,17 +277,12 @@ paths:
       operationId: rescheduleCampaignEndDateV1
       parameters:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
-        - name: campaignId
-          in: path
-          required: true
-          description: Identificativo univoco della campagna.
-          schema:
-            type: string
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
       requestBody:
         content:
           application/json:
             schema:
-              $ref: "./schemas-campaign.yaml#/components/schemas/RescheduleCampaignEndDateRequestV1"
+              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
         required: true
       responses:
         '200':

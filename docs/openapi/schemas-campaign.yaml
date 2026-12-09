@@ -290,8 +290,8 @@ components:
           description: Versione del workflow associato alla campagna.
           type: string
 
-    RescheduleCampaignEndDateRequestV1:
-      description: Payload per la ripianificazione della data di fine campagna.
+    EndDateRequestV1:
+      description: Payload con la data di fine campagna.
       type: object
       required:
         - endDate
