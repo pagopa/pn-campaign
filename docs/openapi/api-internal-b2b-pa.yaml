@@ -49,6 +49,7 @@ paths:
         - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
         - $ref: './parameters-campaign.yaml#/components/parameters/PageSizeParam'
         - $ref: './parameters-campaign.yaml#/components/parameters/NextPagesKeyParam'
+        - $ref: '#/components/parameters/FilterStatusParam'
       responses:
         '200':
           description: OK
@@ -364,6 +365,15 @@ paths:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
 components:
+  parameters:
+    FilterStatusParam:
+      name: filterStatus
+      in: query
+      required: false
+      description: Stato della campagna usato come filtro della lista.
+      schema:
+        type: string
+
   schemas:
     CampaignSearchResponseV1:
       type: object
@@ -394,5 +404,3 @@ components:
 
 security:                 # ONLY EXTERNAL
   - ApiKeyAuth: [] # use the same name as under securitySchemes    # ONLY EXTERNAL
-
-
