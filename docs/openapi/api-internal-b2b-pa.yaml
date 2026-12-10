@@ -1,3 +1,6 @@
+# di seguito le variabili che possono subire variazioni in caso di modifiche all'applicazione, da ricercare in base all'ID
+# <span id="pnTemporaryDocument">7 giorni</span> configurazione per file temporanei caricati prima dell'inserimento notifica, definito in storageConfigurations name: PN_TEMPORARY_DOCUMENT in pn-safestorage-v1-api.yaml
+# <span id="numberOfPresignedRequest">15</span> pn.delivery.number-of-presigned-request=15 numero di maxItems della preloadRequest
 openapi: 3.0.3
 info:
   termsOfService: https://selfcare.notifichedigitali.it/termini-di-servizio
@@ -6,9 +9,9 @@ info:
   x-summary: 'Piattaforma Notifiche: API B2B per le Pubbliche Amministrazioni'
   version: '1.0.0'
   description: >-
-
+  
     ## Abstract
-      API utilizzate dalle pubbliche amministrazioni per creare e gestire il ciclo di vita delle campagne.
+      API utilizzate dalle pubbliche amministrazioni per __inviare richieste di creazione campagne__.
 
   contact:
     name: 'SEND: supporto enti'
@@ -19,9 +22,15 @@ servers:
   - url: https://api.uat.notifichedigitali.it
     description: Ambiente di collaudo
 tags:
+  - name: HealthCheck
+    description: >-
+      Invocazioni per sapere lo stato di Piattaforma Notifiche # il servizio è ancora in fase di sviluppo
   - name: Campaign
     description: >-
       Invocazioni per la gestione del ciclo di vita delle campagne
+  - name: WorkflowTemplate
+    description: >-
+      Invocazioni per il recupero dei workflow template disponibili
 
 paths:
     ###########################################################################################
@@ -29,6 +38,43 @@ paths:
     ###########################################################################################
 
   "/campaign/v1/campaigns":
+    get:
+      summary: Recupero lista campagne
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per recuperare la lista paginata delle campagne.
+      tags:
+        - Campaign
+      operationId: listCampaignsV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/PageSizeParam'
+        - $ref: './parameters-campaign.yaml#/components/parameters/NextPagesKeyParam'
+        - $ref: '#/components/parameters/FilterStatusParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignSearchResponseV1'
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
     post:
       summary: Richiesta creazione campagna
       description: |-
@@ -130,6 +176,49 @@ paths:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
   "/campaign/v1/campaigns/{campaignId}":
+    get:
+      summary: Recupero dettaglio campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per recuperare il dettaglio di una campagna.
+      tags:
+        - Campaign
+      operationId: getCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+        - $ref: './parameters-campaign.yaml#/components/parameters/StronglyParam'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/Campaign"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
     patch:
       summary: Modifica campagna aperta
       description: |-
@@ -227,7 +316,72 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
+    ###########################################################################################
+    ###                             RECUPERO WORKFLOW TEMPLATE                              ###
+    ###########################################################################################
+
+  "/campaign/v1/workflow-template":
+    get:
+      summary: Recupero lista workflow template
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
+      tags:
+        - WorkflowTemplate
+      operationId: listWorkflowTemplateV1
+      parameters: # NO EXTERNAL
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/ListWorkflowTemplateResponseV1"
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
 components:
+  parameters:
+    FilterStatusParam:
+      name: status
+      in: query
+      required: false
+      description: Stato della campagna usato come filtro della lista.
+      schema:
+        $ref: './schemas-campaign.yaml#/components/schemas/CampaignStatus'
+
+  schemas:
+    CampaignSearchResponseV1:
+      type: object
+      description: Risposta paginata della ricerca campagne.
+      required:
+        - resultsPage
+        - moreResult
+      properties:
+        resultsPage:
+          type: array
+          description: Campagne appartenenti alla pagina corrente.
+          items:
+            $ref: './schemas-campaign.yaml#/components/schemas/CampaignSummary'
+        moreResult:
+          type: boolean
+          description: Indica se sono presenti ulteriori pagine di risultati.
+        nextPagesKey:
+          type: string
+          description: >-
+            Chiave da usare per richiedere la pagina successiva.
+            Assente quando moreResult è false.
+
   securitySchemes:        # ONLY EXTERNAL
     ApiKeyAuth:           # ONLY EXTERNAL
       type: apiKey        # ONLY EXTERNAL

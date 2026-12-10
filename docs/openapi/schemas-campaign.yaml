@@ -144,6 +144,62 @@ components:
         - CONCLUDED
       example: IN_PROGRESS
 
+    CampaignSummary:
+      type: object
+      description: Modello minimale usato nella risposta di listing campagne.
+      required:
+        - campaignId
+        - senderId
+        - title
+        - pfChannels
+        - pgChannels
+        - campaignStatus
+        - startDate
+        - endDate
+      properties:
+        campaignId:
+          type: string
+          description: Identificativo univoco della campagna.
+          example: campaign-1
+        senderId:
+          type: string
+          format: uuid
+          description: Identificativo UUID dell'Ente mittente.
+          example: 5b994d4a-0fa8-47ac-9c7b-354f1d44a1ce
+        title:
+          type: string
+          description: Titolo sintetico della campagna.
+          example: First campaign
+        pfChannels:
+          type: array
+          description: Elenco dei canali previsti per i destinatari persona fisica della campagna.
+          items:
+            $ref: '#/components/schemas/ChannelType'
+          example:
+            - IO
+            - SMS
+        pgChannels:
+          type: array
+          description: Elenco dei canali previsti per i destinatari persona giuridica della campagna.
+          items:
+            $ref: '#/components/schemas/ChannelType'
+          example:
+            - PEC
+            - ANALOG
+        campaignStatus:
+          $ref: '#/components/schemas/CampaignStatus'
+          example: IN_PROGRESS
+        startDate:
+          type: string
+          format: date-time
+          description: Data e ora di inizio campagna in formato UTC.
+          example: 2026-02-01T00:00:00Z
+        endDate:
+          type: string
+          format: date-time
+          description: Data e ora di fine campagna in formato UTC.
+          example: 2026-12-31T23:59:59Z
+
     NewCampaignRequestV1:
       description: I campi utilizzati per la creazione di una nuova Campagna.
       type: object
@@ -245,3 +301,42 @@ components:
           format: date-time
           description: Nuova data e ora di fine campagna, rappresentata come Instant.
           example: '2026-12-31T23:59:59Z'
+
+    ListWorkflowTemplateResponseV1:
+      description: Elenco dei template di workflow
+      type: array
+      items:
+        $ref: '#/components/schemas/WorkflowTemplateElementV1'
+
+    WorkflowTemplateElementV1:
+      type: object
+      required:
+        - workflowId
+        - version
+      properties:
+        workflowId:
+          description: Identificativo univoco del workflow template.
+          type: string
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        version:
+          description: Versione del workflow template.
+          type: string
+          pattern: ^\d{5}$
+          maxLength: 5
+        description:
+          description: Descrizione del workflow template.
+          type: string
+        stopOnPaid:
+          description: Indica se il workflow si interrompe al primo evento di pagamento.
+          type: boolean
+        stopOnViewed:
+          description: Indica se il workflow si interrompe al primo evento di visualizzazione.
+          type: boolean
+        workflow:
+          description: Definizione del workflow.
+          type: array
+          allOf:
+            - $ref: '#/components/schemas/Workflow'
+            - type: object
