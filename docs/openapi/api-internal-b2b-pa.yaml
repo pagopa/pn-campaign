@@ -353,12 +353,12 @@ paths:
 components:
   parameters:
     FilterStatusParam:
-      name: filterStatus
+      name: status
       in: query
       required: false
       description: Stato della campagna usato come filtro della lista.
       schema:
-        type: string
+        $ref: './schemas-campaign.yaml#/components/schemas/CampaignStatus'
 
   schemas:
     CampaignSearchResponseV1:
