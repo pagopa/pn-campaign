@@ -8,7 +8,7 @@ info:
   description: >-
 
     ## Abstract
-      API utilizzate dalle pubbliche amministrazioni per __inviare richieste di creazione campagne__.
+      API utilizzate dalle pubbliche amministrazioni per creare e gestire il ciclo di vita delle campagne.
 
   contact:
     name: 'SEND: supporto enti'
@@ -21,9 +21,13 @@ servers:
 tags:
   - name: Campaign
     description: >-
-      Invocazioni per la creazione di campagne
+      Invocazioni per la gestione del ciclo di vita delle campagne
 
 paths:
+    ###########################################################################################
+    ###                                 CREAZIONE CAMPAGNE                                  ###
+    ###########################################################################################
+
   "/campaign/v1/campaigns":
     post:
       summary: Richiesta creazione campagna
@@ -33,7 +37,7 @@ paths:
         - Campaign
       operationId: createNewCampaignV1
       parameters: # NO EXTERNAL
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet' # NO EXTERNAL
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
       requestBody:
         content:
           application/json:
@@ -53,12 +57,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '403': # ONLY EXTERNAL
-          description: Forbidden # ONLY EXTERNAL
-          content: # ONLY EXTERNAL
-            application/problem+json: # ONLY EXTERNAL
-              schema: # ONLY EXTERNAL
-                $ref: 'remote-refs.yaml#/components/schemas/Problem' # ONLY EXTERNAL
+        '403':                                                    # ONLY EXTERNAL
+          description: Forbidden                                  # ONLY EXTERNAL
+          content:                                                # ONLY EXTERNAL
+            application/problem+json:                             # ONLY EXTERNAL
+              schema:                                             # ONLY EXTERNAL
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'               # ONLY EXTERNAL
         '409':
           description: Conflict
           content:
@@ -72,12 +76,163 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-components:
-  securitySchemes: # ONLY EXTERNAL
-    ApiKeyAuth: # ONLY EXTERNAL
-      type: apiKey # ONLY EXTERNAL
-      in: header # ONLY EXTERNAL
-      name: x-api-key # ONLY EXTERNAL
+    ###########################################################################################
+    ###                                 GESTIONE CAMPAGNE                                   ###
+    ###########################################################################################
 
-security: # ONLY EXTERNAL
-  - ApiKeyAuth: [] # use the same name as under securitySchemes # ONLY EXTERNAL
+  "/campaign/v1/campaigns/{campaignId}/activation":
+    post:
+      summary: Attivazione campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per attivare una campagna in stato DRAFT.
+      tags:
+        - Campaign
+      operationId: activateCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  "/campaign/v1/campaigns/{campaignId}":
+    patch:
+      summary: Modifica campagna aperta
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per modificare una campagna aperta.
+      tags:
+        - Campaign
+      operationId: updateOpenCampaignV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/UpdateOpenCampaignRequestV1"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  "/campaign/v1/campaigns/{campaignId}/rescheduling":
+    post:
+      summary: Rescheduling end date campagna
+      description: |-
+        Operazione utilizzata dalla Pubblica Amministrazione per ripianificare la data di fine campagna.
+      tags:
+        - Campaign
+      operationId: rescheduleCampaignEndDateV1
+      parameters:
+        - $ref: './remote-refs.yaml/#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas-campaign.yaml#/components/schemas/NewCampaignResponseV1"
+        '400':
+          description: Bad request
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+components:
+  securitySchemes:        # ONLY EXTERNAL
+    ApiKeyAuth:           # ONLY EXTERNAL
+      type: apiKey        # ONLY EXTERNAL
+      in: header          # ONLY EXTERNAL
+      name: x-api-key     # ONLY EXTERNAL
+
+security:                 # ONLY EXTERNAL
+  - ApiKeyAuth: [] # use the same name as under securitySchemes    # ONLY EXTERNAL
