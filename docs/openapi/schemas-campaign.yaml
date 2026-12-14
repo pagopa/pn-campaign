@@ -243,9 +243,6 @@ components:
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
-        workflowVersion:
-          description: Versione del workflow associato alla campagna.
-          type: string
 
     NewCampaignResponseV1:
       type: object
@@ -285,9 +282,6 @@ components:
           type: string
         workflowId:
           description: Identificativo del workflow associato alla campagna.
-          type: string
-        workflowVersion:
-          description: Versione del workflow associato alla campagna.
           type: string
 
     EndDateRequestV1:
