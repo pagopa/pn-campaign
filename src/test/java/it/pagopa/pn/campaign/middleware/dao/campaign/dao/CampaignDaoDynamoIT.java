@@ -152,7 +152,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             //Then
             Assertions.assertNotNull(result2);
             Assertions.assertEquals(1, result2.items().size());
-            Assertions.assertEquals(campaign3, result2.items().get(0));
+            Assertions.assertEquals(campaign3, result2.items().getFirst());
             Assertions.assertNull(result2.lastEvaluatedKey());
         } finally {
             cleanup(campaign1, campaign2, campaign3);
@@ -290,7 +290,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             //Then
             Assertions.assertNotNull(result);
             Assertions.assertEquals(1, result.items().size());
-            Assertions.assertEquals(campaign1, result.items().get(0));
+            Assertions.assertEquals(campaign1, result.items().getFirst());
         } finally {
             cleanup(campaign1);
         }
