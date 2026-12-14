@@ -1,0 +1,460 @@
+package it.pagopa.pn.campaign.middleware.dao.campaign.dao;
+
+import it.pagopa.pn.campaign.AbstractTestConfiguration;
+import it.pagopa.pn.campaign.LocalStackTestConfig;
+import it.pagopa.pn.campaign.MockAWSObjectsTestConfig;
+import it.pagopa.pn.campaign.config.PnCampaignConfigs;
+import it.pagopa.pn.campaign.middleware.dao.campaign.CampaignDaoDynamo;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
+import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
+import software.amazon.awssdk.enhanced.dynamodb.Key;
+import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.enhanced.dynamodb.model.Page;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+@Import({LocalStackTestConfig.class, MockAWSObjectsTestConfig.class})
+@TestPropertySource(properties = {
+        "pn.campaign.campaignDAO.campaignsTableName=pn-Campaigns"
+})
+public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
+
+    private final Duration d = Duration.ofMillis(60000);
+
+    private static final String SENDER_ID = "sender-it-1";
+    private static final String OTHER_SENDER_ID = "sender-it-2";
+
+    @Autowired
+    private CampaignDaoDynamo campaignDao;
+
+    @Autowired
+    private DynamoDbEnhancedAsyncClient dynamoDbEnhancedAsyncClient;
+
+    @Autowired
+    private PnCampaignConfigs config;
+
+    private DynamoDbAsyncTable<CampaignEntity> testTable;
+
+    @BeforeEach
+    void setup() {
+        testTable = dynamoDbEnhancedAsyncClient.table(
+                config.getCampaignDAO().getCampaignsTableName(),
+                TableSchema.fromBean(CampaignEntity.class));
+    }
+
+    // ------------------------------------------------------------------
+    // getBySenderId
+    // ------------------------------------------------------------------
+
+    @Test
+    void getBySenderIdFirstPage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        CampaignEntity campaign3 = newCampaign(SENDER_ID, "campaign-3");
+        cleanAndInsert(campaign1, campaign2, campaign3);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 2, null).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(2, result.items().size());
+            Assertions.assertEquals(campaign1, result.items().get(0));
+            Assertions.assertEquals(campaign2, result.items().get(1));
+            Assertions.assertNotNull(result.lastEvaluatedKey());
+        } finally {
+            cleanup(campaign1, campaign2, campaign3);
+        }
+    }
+
+    @Test
+    void getBySenderIdAllInOnePage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        CampaignEntity campaign3 = newCampaign(SENDER_ID, "campaign-3");
+        cleanAndInsert(campaign1, campaign2, campaign3);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(3, result.items().size());
+            Assertions.assertTrue(result.items().contains(campaign1));
+            Assertions.assertTrue(result.items().contains(campaign2));
+            Assertions.assertTrue(result.items().contains(campaign3));
+            Assertions.assertNull(result.lastEvaluatedKey());
+        } finally {
+            cleanup(campaign1, campaign2, campaign3);
+        }
+    }
+
+    @Test
+    void getBySenderIdOrderedByCampaignIdAscending() {
+        //Given (inserite in ordine sparso)
+        CampaignEntity campaign3 = newCampaign(SENDER_ID, "campaign-3");
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        cleanAndInsert(campaign3, campaign1, campaign2);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(
+                    List.of("campaign-1", "campaign-2", "campaign-3"),
+                    result.items().stream().map(CampaignEntity::getCampaignId).toList());
+        } finally {
+            cleanup(campaign1, campaign2, campaign3);
+        }
+    }
+
+    @Test
+    void getBySenderIdSecondPageWithLastEvaluatedKey() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        CampaignEntity campaign3 = newCampaign(SENDER_ID, "campaign-3");
+        cleanAndInsert(campaign1, campaign2, campaign3);
+
+        try {
+            //When
+            Page<CampaignEntity> result1 = campaignDao.getBySenderId(SENDER_ID, 2, null).block(d);
+            Assertions.assertNotNull(result1);
+            Assertions.assertNotNull(result1.lastEvaluatedKey());
+            Assertions.assertEquals(2, result1.items().size());
+
+            PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
+            lastEvaluatedKey.setInternalLastEvaluatedKey(result1.lastEvaluatedKey());
+            Page<CampaignEntity> result2 = campaignDao.getBySenderId(SENDER_ID, 2, lastEvaluatedKey).block(d);
+
+            //Then
+            Assertions.assertNotNull(result2);
+            Assertions.assertEquals(1, result2.items().size());
+            Assertions.assertEquals(campaign3, result2.items().get(0));
+            Assertions.assertNull(result2.lastEvaluatedKey());
+        } finally {
+            cleanup(campaign1, campaign2, campaign3);
+        }
+    }
+
+    @Test
+    void getBySenderIdLastEvaluatedKeyContainsPartitionAndSortKey() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        cleanAndInsert(campaign1, campaign2);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 1, null).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertNotNull(result.lastEvaluatedKey());
+            Assertions.assertEquals(SENDER_ID, result.lastEvaluatedKey().get(CampaignEntity.COL_SENDER_ID).s());
+            Assertions.assertEquals("campaign-1", result.lastEvaluatedKey().get(CampaignEntity.COL_CAMPAIGN_ID).s());
+        } finally {
+            cleanup(campaign1, campaign2);
+        }
+    }
+
+    @Test
+    void getBySenderIdFullTraversalOneItemPerPage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        CampaignEntity campaign3 = newCampaign(SENDER_ID, "campaign-3");
+        cleanAndInsert(campaign1, campaign2, campaign3);
+
+        //When
+        List<String> collectedIds = new ArrayList<>();
+        try {
+            PnLastEvaluatedKey lastEvaluatedKey = null;
+            int guard = 0;
+            do {
+                Page<CampaignEntity> page = campaignDao.getBySenderId(SENDER_ID, 1, lastEvaluatedKey).block(d);
+                Assertions.assertNotNull(page);
+                page.items().forEach(item -> collectedIds.add(item.getCampaignId()));
+
+                if (page.lastEvaluatedKey() != null) {
+                    lastEvaluatedKey = new PnLastEvaluatedKey();
+                    lastEvaluatedKey.setInternalLastEvaluatedKey(page.lastEvaluatedKey());
+                } else {
+                    lastEvaluatedKey = null;
+                }
+                guard++;
+            } while (lastEvaluatedKey != null && guard < 10);
+
+            //Then
+            Assertions.assertEquals(List.of("campaign-1", "campaign-2", "campaign-3"), collectedIds);
+        } finally {
+            cleanup(campaign1, campaign2, campaign3);
+        }
+    }
+
+    @Test
+    void getBySenderIdOnlyReturnsCampaignsOfTheSender() {
+        //Given
+        CampaignEntity campaignOfSender = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaignOfOtherSender = newCampaign(OTHER_SENDER_ID, "campaign-2");
+        cleanAndInsert(campaignOfSender, campaignOfOtherSender);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(1, result.items().size());
+            Assertions.assertTrue(result.items().contains(campaignOfSender));
+            Assertions.assertFalse(result.items().contains(campaignOfOtherSender));
+        } finally {
+            cleanup(campaignOfSender, campaignOfOtherSender);
+        }
+    }
+
+    @Test
+    void getBySenderIdNoCampaigns() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        cleanup(campaign);
+
+        //When
+        Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+
+        //Then
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.items().isEmpty());
+        Assertions.assertNull(result.lastEvaluatedKey());
+    }
+
+    @Test
+    void getBySenderIdEmptyInternalKeyBehavesAsFirstPage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        cleanAndInsert(campaign1, campaign2);
+
+        PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
+        lastEvaluatedKey.setInternalLastEvaluatedKey(new HashMap<>());
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(2, result.items().size());
+            Assertions.assertTrue(result.items().contains(campaign1));
+            Assertions.assertTrue(result.items().contains(campaign2));
+        } finally {
+            cleanup(campaign1, campaign2);
+        }
+    }
+
+    @Test
+    void getBySenderIdNullInternalKeyBehavesAsFirstPage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        cleanAndInsert(campaign1);
+
+        PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
+        lastEvaluatedKey.setInternalLastEvaluatedKey(null);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(1, result.items().size());
+            Assertions.assertEquals(campaign1, result.items().get(0));
+        } finally {
+            cleanup(campaign1);
+        }
+    }
+
+    @Test
+    void getBySenderIdStartKeyAfterLastItemReturnsEmptyPage() {
+        //Given
+        CampaignEntity campaign1 = newCampaign(SENDER_ID, "campaign-1");
+        CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
+        cleanAndInsert(campaign1, campaign2);
+
+        Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue> key = new HashMap<>();
+        key.put(CampaignEntity.COL_SENDER_ID,
+                software.amazon.awssdk.services.dynamodb.model.AttributeValue.builder().s(SENDER_ID).build());
+        key.put(CampaignEntity.COL_CAMPAIGN_ID,
+                software.amazon.awssdk.services.dynamodb.model.AttributeValue.builder().s("campaign-2").build());
+        PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
+        lastEvaluatedKey.setInternalLastEvaluatedKey(key);
+
+        //When
+        try {
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertTrue(result.items().isEmpty());
+            Assertions.assertNull(result.lastEvaluatedKey());
+        } finally {
+            cleanup(campaign1, campaign2);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // getByCampaignIdAndSenderId
+    // ------------------------------------------------------------------
+
+    @Test
+    void getByCampaignIdAndSenderId() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        cleanAndInsert(campaign);
+
+        //When
+        try {
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(campaign, result);
+            Assertions.assertEquals(SENDER_ID, result.getSenderId());
+            Assertions.assertEquals("campaign-1", result.getCampaignId());
+            Assertions.assertEquals(campaign.getTitle(), result.getTitle());
+        } catch (Exception e) {
+            fail(e);
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
+    @Test
+    void getByCampaignIdAndSenderIdNotFound() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        cleanup(campaign);
+
+        //When
+        CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+
+        //Then
+        Assertions.assertNull(result);
+    }
+
+    @Test
+    void getByCampaignIdAndSenderIdWrongSender() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        cleanAndInsert(campaign);
+
+        //When
+        try {
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNull(result);
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
+    @Test
+    void getByCampaignIdAndSenderIdSameCampaignIdDifferentSenders() {
+        //Given
+        CampaignEntity campaignOfSender = newCampaign(SENDER_ID, "campaign-1");
+        campaignOfSender.setTitle("title of sender 1");
+        CampaignEntity campaignOfOtherSender = newCampaign(OTHER_SENDER_ID, "campaign-1");
+        campaignOfOtherSender.setTitle("title of sender 2");
+        cleanAndInsert(campaignOfSender, campaignOfOtherSender);
+
+        //When
+        try {
+            CampaignEntity result1 = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+            CampaignEntity result2 = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNotNull(result1);
+            Assertions.assertNotNull(result2);
+            Assertions.assertEquals("title of sender 1", result1.getTitle());
+            Assertions.assertEquals("title of sender 2", result2.getTitle());
+        } finally {
+            cleanup(campaignOfSender, campaignOfOtherSender);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // helper
+    // ------------------------------------------------------------------
+
+    public static CampaignEntity newCampaign(String senderId, String campaignId) {
+        CampaignEntity c = new CampaignEntity();
+        c.setSenderId(senderId);
+        c.setCampaignId(campaignId);
+        c.setTitle("title " + campaignId);
+        c.setDescriptionScope("description " + campaignId);
+        c.setStartDate(Instant.parse("2025-01-01T00:00:00Z"));
+        c.setEndDate(Instant.parse("2025-12-31T00:00:00Z"));
+        c.setSenderContact("contact@sender.it");
+        c.setServiceId("service-1");
+        c.setServiceName("service name");
+        c.setSensitiveContent(false);
+        c.setStopOnViewed(false);
+        c.setStopOnPaid(false);
+        c.setTaxonomyCode("010101P");
+        return c;
+    }
+
+    private void cleanAndInsert(CampaignEntity... campaigns) {
+        for (CampaignEntity campaign : campaigns) {
+            try {
+                delete(campaign);
+            } catch (Exception e) {
+                System.out.println("Nothing to remove");
+            }
+        }
+        for (CampaignEntity campaign : campaigns) {
+            testTable.putItem(campaign).join();
+        }
+    }
+
+    private void cleanup(CampaignEntity... campaigns) {
+        for (CampaignEntity campaign : campaigns) {
+            try {
+                delete(campaign);
+            } catch (Exception e) {
+                System.out.println("Nothing to remove");
+            }
+        }
+    }
+
+    private void delete(CampaignEntity campaign) {
+        Key key = Key.builder()
+                .partitionValue(campaign.getSenderId())
+                .sortValue(campaign.getCampaignId())
+                .build();
+        testTable.deleteItem(key).join();
+    }
+}

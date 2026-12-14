@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Import;
 @Slf4j
 public class PnCampaignConfigs {
 
-    private final Dao campaignDAO;
+    private Dao campaignDAO;
 
     @Data
     public static class Dao {

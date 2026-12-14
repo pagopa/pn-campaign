@@ -1,0 +1,124 @@
+package it.pagopa.pn.campaign.middleware.dao.campaign.mapper;
+
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
+import it.pagopa.pn.campaign.model.Campaign;
+import it.pagopa.pn.campaign.model.ChannelType;
+import it.pagopa.pn.campaign.model.DesiredFeedbackType;
+import it.pagopa.pn.campaign.model.WorkFlowDto;
+
+import java.time.ZoneOffset;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+public final class CampaignMapper {
+
+    private CampaignMapper() {
+    }
+
+    public static Campaign toDto(CampaignEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
+        return Campaign.builder()
+                .campaignId(entity.getCampaignId())
+                .senderId(entity.getSenderId())
+                .title(entity.getTitle())
+                .descriptionScope(entity.getDescriptionScope())
+                .startDate(entity.getStartDate() != null ? entity.getStartDate().atOffset(ZoneOffset.UTC) : null)
+                .endDate(entity.getEndDate() != null ? entity.getEndDate().atOffset(ZoneOffset.UTC) : null)
+                .status(entity.getStatus() == null
+                        ? null
+                        : it.pagopa.pn.campaign.model.CampaignStatus.valueOf(entity.getStatus().name()))
+                .senderContact(entity.getSenderContact())
+                .serviceId(entity.getServiceId())
+                .serviceName(entity.getServiceName())
+                .sensitiveContent(entity.getSensitiveContent())
+                .stopOnViewed(entity.getStopOnViewed())
+                .stopOnPaid(entity.getStopOnPaid())
+                .taxonomyCode(entity.getTaxonomyCode())
+                .workflow(entity.getWorkflow() == null
+                        ? Collections.emptyList()
+                        : entity.getWorkflow().stream()
+                        .filter(Objects::nonNull)
+                        .map(CampaignMapper::toWorkflowDto)
+                        .toList())
+                .build();
+    }
+
+    public static CampaignEntity toEntity(Campaign dto) {
+        if (dto == null) {
+            return null;
+        }
+
+        return CampaignEntity.builder()
+                .campaignId(dto.getCampaignId())
+                .senderId(dto.getSenderId())
+                .title(dto.getTitle())
+                .descriptionScope(dto.getDescriptionScope())
+                .startDate(dto.getStartDate() != null ? dto.getStartDate().toInstant() : null)
+                .endDate(dto.getEndDate() != null ? dto.getEndDate().toInstant() : null)
+                .status(dto.getStatus() == null
+                        ? null
+                        : CampaignStatus.valueOf(dto.getStatus().name()))
+                .senderContact(dto.getSenderContact())
+                .serviceId(dto.getServiceId())
+                .serviceName(dto.getServiceName())
+                .sensitiveContent(dto.getSensitiveContent())
+                .stopOnViewed(dto.getStopOnViewed())
+                .stopOnPaid(dto.getStopOnPaid())
+                .taxonomyCode(dto.getTaxonomyCode())
+                .workflow(dto.getWorkflow() == null
+                        ? null
+                        : dto.getWorkflow().stream()
+                        .filter(Objects::nonNull)
+                        .map(CampaignMapper::toWorkflowEntity)
+                        .toList())
+                .build();
+    }
+
+    private static WorkFlowDto toWorkflowDto(WorkflowEntity entity) {
+        return WorkFlowDto.builder()
+                .channel(entity.getChannel() == null
+                        ? null
+                        : ChannelType.valueOf(entity.getChannel().name()))
+                .recipientType(entity.getRecipientType() == null
+                        ? Collections.emptySet()
+                        : new HashSet<>(entity.getRecipientType()))
+                .timeout(entity.getTimeout())
+                .desiredFeedback(entity.getDesiredFeedback() == null
+                        ? Collections.emptySet()
+                        : entity.getDesiredFeedback().stream()
+                        .filter(Objects::nonNull)
+                        .map(df -> DesiredFeedbackType.valueOf(df.name()))
+                        .collect(Collectors.toSet()))
+                .includeAttachment(entity.getIncludeAttachment())
+                .build();
+    }
+
+    private static WorkflowEntity toWorkflowEntity(WorkFlowDto dto) {
+        return WorkflowEntity.builder()
+                .channel(dto.getChannel() == null
+                        ? null
+                        : CampaignChannel.valueOf(dto.getChannel().name()))
+                .recipientType(emptyToNull(dto.getRecipientType() == null
+                        ? null
+                        : new HashSet<>(dto.getRecipientType())))
+                .timeout(dto.getTimeout())
+                .desiredFeedback(emptyToNull(dto.getDesiredFeedback() == null
+                        ? null
+                        : dto.getDesiredFeedback().stream()
+                        .filter(Objects::nonNull)
+                        .map(df -> DesiredFeedback.valueOf(df.name()))
+                        .collect(Collectors.toSet())))
+                .includeAttachment(dto.getIncludeAttachment())
+                .build();
+    }
+
+    private static <T> Set<T> emptyToNull(Set<T> set) {
+        return (set == null || set.isEmpty()) ? null : set;
+    }
+}
