@@ -1,4 +1,4 @@
-openapi: 3.0.3
+﻿openapi: 3.0.3
 info:
   title: Schemi comuni campagne
   version: '1.0.0'
@@ -20,7 +20,7 @@ components:
           example: 5b994d4a-0fa8-47ac-9c7b-354f1d44a1ce
         campaignId:
           type: string
-          description: Identificativo univoco della campagna e chiave di ordinamento.
+          description: Identificativo univoco della campagna e chiave di partizione.
           example: campaign-1
         title:
           type: string
@@ -41,46 +41,72 @@ components:
           example: '2026-12-31T23:59:59Z'
         status:
           $ref: '#/components/schemas/CampaignStatus'
-        senderContact:
-          type: string
-          description: Recapito del mittente associato alla campagna.
-          example: contact@example.com
         serviceId:
           type: string
           description: Identificativo del servizio applicativo associato.
-        serviceName:
-          type: string
-          description: Nome del servizio applicativo associato.
-        sensitiveContent:
-          type: boolean
-          description: Indica se la campagna tratta contenuti sensibili.
-        stopOnViewed:
-          type: boolean
-          description: Se true, il workflow si interrompe al primo evento di visualizzazione.
-        stopOnPaid:
-          type: boolean
-          description: Se true, il workflow si interrompe al primo evento di pagamento.
         taxonomyCode:
           type: string
           description: Codice di tassonomia associato alla campagna.
         workflow:
+          $ref: '#/components/schemas/WorkflowEntity'
+        contacts:
           type: array
-          description: Configurazione del workflow di invio della campagna.
+          description: Recapiti dell'ente associati alla campagna.
           items:
-            $ref: '#/components/schemas/Workflow'
+            $ref: '#/components/schemas/ContactEntity'
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp di creazione della campagna.
+          example: '2026-01-15T10:00:00Z'
         physicalAddressSearchConfiguration:
           description: Configurazione che indica il criterio utilizzato per la ricerca degli indirizzi fisici.
           allOf:
             - $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
 
-    Workflow:
+    WorkflowEntity:
+      type: object
+      description: Workflow associato alla campagna.
+      properties:
+        workflowId:
+          type: string
+          description: Identificativo del template di workflow.
+        stopOnViewed:
+          type: boolean
+          description: Se true, il workflow si interrompe se la comunicazione viene visualizzata.
+        stopOnPaid:
+          type: boolean
+          description: Se true, il workflow si interrompe se la comunicazione viene pagata.
+        steps:
+          type: array
+          description: Step del workflow.
+          items:
+            $ref: '#/components/schemas/WorkflowStep'
+
+    ContactEntity:
+      type: object
+      description: Recapiti dell'ente associati alla campagna.
+      properties:
+        email:
+          type: string
+          description: Indirizzo email di contatto dell'ente.
+        pec:
+          type: string
+          description: Indirizzo PEC di contatto dell'ente.
+        phone:
+          type: string
+          description: Numero di telefono di contatto dell'ente.
+        web:
+          type: string
+          description: Sito web di contatto dell'ente.
+
+    WorkflowStep:
       type: object
       description: Definizione di uno step del workflow campagna.
       required:
         - channel
         - recipientType
         - desiredFeedback
-        - includeAttachment
       properties:
         channel:
           $ref: '#/components/schemas/ChannelType'
@@ -94,7 +120,7 @@ components:
             - PF
         timeout:
           type: string
-          description: Durata massima dello step in formato ISO-8601.
+          description: Timeout opzionale dello step; se presente deve essere una Duration ISO-8601.
           example: PT24H
         desiredFeedback:
           type: array
@@ -102,9 +128,9 @@ components:
           uniqueItems: true
           items:
             $ref: '#/components/schemas/DesiredFeedbackType'
-        includeAttachment:
+        sensitiveContent:
           type: boolean
-          description: Indica se nello step vanno inclusi gli allegati.
+          description: Indica se lo step gestisce contenuti sensibili.
           example: false
 
     ChannelType:
@@ -227,19 +253,14 @@ components:
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
           type: string
-        senderContact:
-          description: Recapito del mittente associato alla campagna.
-          type: string
-          example: contact@example.com
+        senderContacts:
+          description: Recapiti dell'ente associati alla campagna.
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactEntity'
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
-        serviceName:
-          description: Nome del servizio applicativo associato.
-          type: string
-        sensitiveContent:
-          description: Indica se la campagna tratta contenuti sensibili.
-          type: boolean
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
@@ -305,19 +326,14 @@ components:
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
           type: string
-        senderContact:
-          description: Recapito del mittente associato alla campagna.
-          type: string
-          example: contact@example.com
+        contacts:
+          description: Recapiti dell'ente associati alla campagna.
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactEntity'
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
-        serviceName:
-          description: Nome del servizio applicativo associato.
-          type: string
-        sensitiveContent:
-          description: Indica se la campagna tratta contenuti sensibili.
-          type: boolean
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
@@ -373,4 +389,4 @@ components:
           description: Definizione del workflow.
           type: array
           items:
-            $ref: '#/components/schemas/Workflow'
+            $ref: '#/components/schemas/WorkflowStep'
