@@ -48,12 +48,12 @@ components:
           type: string
           description: Codice di tassonomia associato alla campagna.
         workflow:
-          $ref: '#/components/schemas/WorkflowEntity'
-        contacts:
+          $ref: '#/components/schemas/Workflow'
+        senderContacts:
           type: array
           description: Recapiti dell'ente associati alla campagna.
           items:
-            $ref: '#/components/schemas/ContactEntity'
+            $ref: '#/components/schemas/Contact'
         createdAt:
           type: string
           format: date-time
@@ -64,7 +64,7 @@ components:
           allOf:
             - $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
 
-    WorkflowEntity:
+    Workflow:
       type: object
       description: Workflow associato alla campagna.
       properties:
@@ -83,7 +83,7 @@ components:
           items:
             $ref: '#/components/schemas/WorkflowStep'
 
-    ContactEntity:
+    Contact:
       type: object
       description: Recapiti dell'ente associati alla campagna.
       properties:
@@ -257,7 +257,7 @@ components:
           description: Recapiti dell'ente associati alla campagna.
           type: array
           items:
-            $ref: '#/components/schemas/ContactEntity'
+            $ref: '#/components/schemas/Contact'
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
@@ -330,7 +330,7 @@ components:
           description: Recapiti dell'ente associati alla campagna.
           type: array
           items:
-            $ref: '#/components/schemas/ContactEntity'
+            $ref: '#/components/schemas/Contact'
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
