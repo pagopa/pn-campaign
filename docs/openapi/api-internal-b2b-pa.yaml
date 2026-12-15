@@ -140,12 +140,6 @@ paths:
       parameters:
         - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
-        required: true
       responses:
         '200':
           description: OK
@@ -270,23 +264,17 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  "/campaign/v1/campaigns/{campaignId}/rescheduling":
+  "/campaign/v1/campaigns/{campaignId}/close":
     post:
-      summary: Rescheduling end date campagna
+      summary: Chiusura di una campagna
       description: |-
-        Operazione utilizzata dalla Pubblica Amministrazione per ripianificare la data di fine campagna.
+        Operazione utilizzata dalla Pubblica Amministrazione per chiudere una campagna.
       tags:
         - Campaign
-      operationId: rescheduleCampaignEndDateV1
+      operationId: closeCampaignV1
       parameters:
         - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "./schemas-campaign.yaml#/components/schemas/EndDateRequestV1"
-        required: true
       responses:
         '200':
           description: OK
@@ -308,40 +296,6 @@ paths:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
         '404':
           description: Not found
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-        '500':
-          description: Internal error
-          content:
-            application/problem+json:
-              schema:
-                $ref: 'remote-refs.yaml#/components/schemas/Problem'
-
-    ###########################################################################################
-    ###                             RECUPERO WORKFLOW TEMPLATE                              ###
-    ###########################################################################################
-
-  "/campaign/v1/workflow-template":
-    get:
-      summary: Recupero lista workflow template
-      description: |-
-        Operazione utilizzata dalla Pubblica Amministrazione per richiedere la lista dei workflow template.
-      tags:
-        - WorkflowTemplate
-      operationId: listWorkflowTemplateV1
-      parameters: # NO EXTERNAL
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'         # NO EXTERNAL
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "./schemas-campaign.yaml#/components/schemas/ListWorkflowTemplateResponseV1"
-        '403':
-          description: Forbidden
           content:
             application/problem+json:
               schema:
