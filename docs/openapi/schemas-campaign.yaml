@@ -69,7 +69,9 @@ components:
           items:
             $ref: '#/components/schemas/Workflow'
         physicalAddressSearchConfiguration:
-          $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
+          description: Configurazione che indica il criterio utilizzato per la ricerca degli indirizzi fisici.
+          allOf:
+            - $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
 
     Workflow:
       type: object
@@ -187,7 +189,8 @@ components:
             - PEC
             - ANALOG
         campaignStatus:
-          $ref: '#/components/schemas/CampaignStatus'
+          allOf:
+            - $ref: '#/components/schemas/CampaignStatus'
           example: IN_PROGRESS
         startDate:
           type: string
@@ -369,6 +372,5 @@ components:
         workflow:
           description: Definizione del workflow.
           type: array
-          allOf:
-            - $ref: '#/components/schemas/Workflow'
-            - type: object
+          items:
+            $ref: '#/components/schemas/Workflow'
