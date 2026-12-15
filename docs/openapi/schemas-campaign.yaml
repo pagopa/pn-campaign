@@ -3,13 +3,12 @@ info:
   title: Schemi comuni campagne
   version: '1.0.0'
   description: Schemi condivisi tra le API del microservizio pn-campaign.
-paths: {}
+paths: { }
 components:
   schemas:
     Campaign:
       type: object
       description: Campagna restituita dalle API, allineata all'entità Campaign.
-      ##toDo: rendiamo obbligatori tutti i campi o solo senderId e campaingId?
       required:
         - senderId
         - campaignId
@@ -69,8 +68,9 @@ components:
           description: Configurazione del workflow di invio della campagna.
           items:
             $ref: '#/components/schemas/Workflow'
+        physicalAddressSearchConfiguration:
+          $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
 
-    ##toDo: su pn-delivery è censito come WorkflowEntity, qui posso censirlo solo come Workflow a livello di nomenclatura?
     Workflow:
       type: object
       description: Definizione di uno step del workflow campagna.
@@ -243,6 +243,44 @@ components:
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
+        physicalAddressSearchConfiguration:
+          $ref: "#/components/schemas/PhysicalAddressSearchConfigurationRequest"
+
+    PhysicalAddressSearchMode:
+      type: string
+      description: Modalità di ricerca degli indirizzi fisici.
+      enum:
+        - ONLY_SENDER
+        - SENDER_REGISTRIES
+        - REGISTRIES_SENDER
+      default: SENDER_REGISTRIES
+      example: SENDER_REGISTRIES
+
+    PhysicalAddressSearchConfigurationRequest:
+      type: object
+      required:
+        - mode
+      properties:
+        mode:
+          $ref: "#/components/schemas/PhysicalAddressSearchMode"
+
+    PhysicalAddressSearchConfigurationResponse:
+      type: object
+      description: Configurazione che indica il criterio utilizzato per la ricerca degli indirizzi fisici.
+      required:
+        - mode
+        - sources
+      properties:
+        mode:
+          $ref: "#/components/schemas/PhysicalAddressSearchMode"
+        sources:
+          type: array
+          description: Fonti di ricerca derivate dalla modalità configurata.
+          items:
+            type: string
+            enum:
+              - GENERAL
+              - SPECIAL
 
     NewCampaignResponseV1:
       type: object
