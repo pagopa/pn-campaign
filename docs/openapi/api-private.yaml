@@ -30,7 +30,7 @@ tags:
     description: API private per l'accesso alle informazioni delle campagne da parte dei microservizi client
 
 paths:
-  /campaign-private/senders/{senderId}/campaigns:
+  /campaign-private/campaigns:
     get:
       tags:
         - Campaigns
@@ -63,7 +63,7 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  /campaign-private/senders/{senderId}/campaigns/{campaignId}:
+  /campaign-private/campaigns/{campaignId}:
     get:
       tags:
         - Campaigns
@@ -99,6 +99,45 @@ paths:
           description: Errore interno
           content:
             application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+  /workflow-private/informal/{campaignId}/statistics:
+    get:
+      summary: Recupera le statistiche di una campagna
+      description: >
+        Restituisce i contatori aggregati (accettate, inviate su canale,
+        consegnate, visualizzate, pagate, ecc.) associati a una specifica
+        campagna tramite il suo id
+      operationId: getCampaignStatistics
+      tags:
+        - CampaignStatistics
+      parameters:
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - name: campaignId
+          in: path
+          required: true
+          description: Campaign ID
+          schema:
+            type: string
+            example: CAMP-12345-2026
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: './schemas-campaign.yaml#/components/schemas/CampaignStatisticsResponse'
+        '404':
+          description: Campaign not found
+          content:
+            application/json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
