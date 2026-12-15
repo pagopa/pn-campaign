@@ -138,7 +138,7 @@ paths:
         - Campaign
       operationId: activateCampaignV1
       parameters:
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet' # NO EXTERNAL
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
       responses:
         '200':
@@ -181,9 +181,8 @@ paths:
         - Campaign
       operationId: getCampaignV1
       parameters:
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet' # NO EXTERNAL
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
-        - $ref: './parameters-campaign.yaml#/components/parameters/StronglyParam'
       responses:
         '200':
           description: OK
@@ -224,7 +223,7 @@ paths:
         - Campaign
       operationId: updateOpenCampaignV1
       parameters:
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet' # NO EXTERNAL
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
       requestBody:
         content:
@@ -273,7 +272,7 @@ paths:
         - Campaign
       operationId: closeCampaignV1
       parameters:
-        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet' # NO EXTERNAL
         - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
       responses:
         '200':
