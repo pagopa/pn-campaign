@@ -423,8 +423,8 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                 .desiredFeedback(Set.of(DesiredFeedback.RECEIVED, DesiredFeedback.SENT))
                 .sensitiveContent(true)
                 .build();
-        WorkflowEntity workflow = campaign.getWorkflow().get(0);
-        workflow.setSteps(List.of(workflow.getSteps().get(0), secondStep));
+        WorkflowEntity workflow = campaign.getWorkflow().getFirst();
+        workflow.setSteps(List.of(workflow.getSteps().getFirst(), secondStep));
         cleanAndInsert(campaign);
 
         //When
@@ -435,7 +435,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertNotNull(result);
             Assertions.assertEquals(1, result.getWorkflow().size());
 
-            WorkflowEntity resultWorkflow = result.getWorkflow().get(0);
+            WorkflowEntity resultWorkflow = result.getWorkflow().getFirst();
             Assertions.assertEquals("workflow-campaign-1", resultWorkflow.getWorkflowId());
             Assertions.assertEquals(Boolean.TRUE, resultWorkflow.getStopOnViewed());
             Assertions.assertEquals(Boolean.FALSE, resultWorkflow.getStopOnPaid());
