@@ -102,7 +102,7 @@ paths:
               schema:
                 $ref: 'remote-refs.yaml#/components/schemas/Problem'
 
-  /workflow-private/informal/{campaignId}/statistics:
+  /campaign-private/campaigns/{campaignId}/statistics:
     get:
       summary: Recupera le statistiche di una campagna
       description: >
