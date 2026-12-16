@@ -40,20 +40,8 @@ public class CampaignEntity {
     @Getter(onMethod=@__({@DynamoDbAttribute("status")}))
     private CampaignStatus status;
     
-    @Getter(onMethod=@__({@DynamoDbAttribute("senderContact")}))
-    private String senderContact;
-    
     @Getter(onMethod=@__({@DynamoDbAttribute("serviceId")}))
     private String serviceId;
-    
-    @Getter(onMethod=@__({@DynamoDbAttribute("serviceName")}))
-    private String serviceName;
-    
-    @Getter(onMethod=@__({@DynamoDbAttribute("sensitiveContent")}))
-    private Boolean sensitiveContent;
-    
-    @Getter(onMethod=@__({@DynamoDbAttribute("stopOnViewed")}))
-    private Boolean stopOnViewed;
     
     @Getter(onMethod=@__({@DynamoDbAttribute("taxonomyCode")}))
     private String taxonomyCode;
@@ -61,7 +49,5 @@ public class CampaignEntity {
     @Getter(onMethod=@__({@DynamoDbAttribute("workflow")}))
     private List<WorkflowEntity> workflow;
 
-    @Getter(onMethod=@__({@DynamoDbAttribute("stopOnPaid")}))
-    private Boolean stopOnPaid;
 }
 

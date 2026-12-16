@@ -20,12 +20,7 @@ public class Campaign {
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
     private CampaignStatus status;
-    private String senderContact;
     private String serviceId;
-    private Boolean sensitiveContent;
-    private Boolean stopOnViewed;
-    private Boolean stopOnPaid;
     private List<WorkFlowDto> workflow;
     private String taxonomyCode;
-    private String serviceName;
 }

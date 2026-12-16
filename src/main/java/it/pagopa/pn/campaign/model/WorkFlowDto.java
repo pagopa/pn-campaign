@@ -1,22 +1,19 @@
 package it.pagopa.pn.campaign.model;
 
-import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Duration;
-import java.util.Set;
+import java.util.List;
 
 @Data
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 public class WorkFlowDto {
-    private ChannelType channel;
-    private Set<RecipientTypeInt> recipientType;
-    private Duration timeout;
-    private Set<DesiredFeedbackType> desiredFeedback;
-    private Boolean includeAttachment;
+    private String workflowId;
+    private Boolean stopOnViewed;
+    private Boolean stopOnPaid;
+    private List<WorkFlowStepDto> steps;
 }

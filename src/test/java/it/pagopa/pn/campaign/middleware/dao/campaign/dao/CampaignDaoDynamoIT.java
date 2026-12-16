@@ -5,8 +5,14 @@ import it.pagopa.pn.campaign.LocalStackTestConfig;
 import it.pagopa.pn.campaign.MockAWSObjectsTestConfig;
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.CampaignDaoDynamo;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignChannel;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.DesiredFeedback;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
+import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +24,7 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
+import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -25,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -303,11 +311,9 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         CampaignEntity campaign2 = newCampaign(SENDER_ID, "campaign-2");
         cleanAndInsert(campaign1, campaign2);
 
-        Map<String, software.amazon.awssdk.services.dynamodb.model.AttributeValue> key = new HashMap<>();
-        key.put(CampaignEntity.COL_SENDER_ID,
-                software.amazon.awssdk.services.dynamodb.model.AttributeValue.builder().s(SENDER_ID).build());
-        key.put(CampaignEntity.COL_CAMPAIGN_ID,
-                software.amazon.awssdk.services.dynamodb.model.AttributeValue.builder().s("campaign-2").build());
+        Map<String, AttributeValue> key = new HashMap<>();
+        key.put(CampaignEntity.COL_SENDER_ID, AttributeValue.builder().s(SENDER_ID).build());
+        key.put(CampaignEntity.COL_CAMPAIGN_ID, AttributeValue.builder().s("campaign-2").build());
         PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
         lastEvaluatedKey.setInternalLastEvaluatedKey(key);
 
@@ -344,6 +350,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertEquals(SENDER_ID, result.getSenderId());
             Assertions.assertEquals("campaign-1", result.getCampaignId());
             Assertions.assertEquals(campaign.getTitle(), result.getTitle());
+            Assertions.assertEquals(CampaignStatus.DRAFT, result.getStatus());
         } catch (Exception e) {
             fail(e);
         } finally {
@@ -405,6 +412,66 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         }
     }
 
+    @Test
+    void getByCampaignIdAndSenderIdWorkflowIsPersistedCorrectly() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        WorkflowStepEntity secondStep = WorkflowStepEntity.builder()
+                .channel(CampaignChannel.EMAIL)
+                .recipientType(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG))
+                .timeout(Duration.ofDays(2))
+                .desiredFeedback(Set.of(DesiredFeedback.RECEIVED, DesiredFeedback.SENT))
+                .sensitiveContent(true)
+                .build();
+        WorkflowEntity workflow = campaign.getWorkflow().get(0);
+        workflow.setSteps(List.of(workflow.getSteps().get(0), secondStep));
+        cleanAndInsert(campaign);
+
+        //When
+        try {
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(1, result.getWorkflow().size());
+
+            WorkflowEntity resultWorkflow = result.getWorkflow().get(0);
+            Assertions.assertEquals("workflow-campaign-1", resultWorkflow.getWorkflowId());
+            Assertions.assertEquals(Boolean.TRUE, resultWorkflow.getStopOnViewed());
+            Assertions.assertEquals(Boolean.FALSE, resultWorkflow.getStopOnPaid());
+            Assertions.assertEquals(2, resultWorkflow.getSteps().size());
+
+            WorkflowStepEntity step = resultWorkflow.getSteps().get(1);
+            Assertions.assertEquals(CampaignChannel.EMAIL, step.getChannel());
+            Assertions.assertEquals(Duration.ofDays(2), step.getTimeout());
+            Assertions.assertEquals(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG), step.getRecipientType());
+            Assertions.assertEquals(Set.of(DesiredFeedback.RECEIVED, DesiredFeedback.SENT), step.getDesiredFeedback());
+            Assertions.assertEquals(Boolean.TRUE, step.getSensitiveContent());
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
+    @Test
+    void getByCampaignIdAndSenderIdWithoutWorkflow() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        campaign.setWorkflow(null);
+        cleanAndInsert(campaign);
+
+        //When
+        try {
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertNull(result.getWorkflow());
+            Assertions.assertEquals(campaign.getTitle(), result.getTitle());
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
     // ------------------------------------------------------------------
     // helper
     // ------------------------------------------------------------------
@@ -417,14 +484,28 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         c.setDescriptionScope("description " + campaignId);
         c.setStartDate(Instant.parse("2025-01-01T00:00:00Z"));
         c.setEndDate(Instant.parse("2025-12-31T00:00:00Z"));
-        c.setSenderContact("contact@sender.it");
+        c.setStatus(CampaignStatus.DRAFT);
         c.setServiceId("service-1");
-        c.setServiceName("service name");
-        c.setSensitiveContent(false);
-        c.setStopOnViewed(false);
-        c.setStopOnPaid(false);
         c.setTaxonomyCode("010101P");
+        c.setWorkflow(List.of(newWorkflow("workflow-" + campaignId)));
         return c;
+    }
+
+    public static WorkflowEntity newWorkflow(String workflowId) {
+        WorkflowStepEntity step = WorkflowStepEntity.builder()
+                .channel(CampaignChannel.IO)
+                .recipientType(Set.of(RecipientTypeInt.PF))
+                .timeout(Duration.ofHours(48))
+                .desiredFeedback(Set.of(DesiredFeedback.READ))
+                .sensitiveContent(false)
+                .build();
+
+        return WorkflowEntity.builder()
+                .workflowId(workflowId)
+                .stopOnViewed(true)
+                .stopOnPaid(false)
+                .steps(List.of(step))
+                .build();
     }
 
     private void cleanAndInsert(CampaignEntity... campaigns) {
