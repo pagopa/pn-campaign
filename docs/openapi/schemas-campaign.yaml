@@ -272,7 +272,25 @@ components:
 
     PhysicalAddressSearchMode:
       type: string
-      description: Modalità di ricerca degli indirizzi fisici.
+      description: >
+        Modalità di ricerca degli indirizzi fisici.
+
+        - `ONLY_SENDER` (Solo Ente Mittente):
+          - Fonte primaria: Recapito Speciale.
+          - Fallback: Nessuna.
+          - Caso di fallimento: Recapito Speciale assente o non postalizzabile.
+
+
+        - `SENDER_REGISTRIES` (Ente Mittente - Banche Dati, Default):
+          - Fonte primaria: Recapito Speciale.
+          - Fallback: Interrogazione Recapito Generale (ANPR / Infocamere) se la fonte primaria è assente o non postalizzabile.
+          - Caso di fallimento: Né la fonte primaria né quella di fallback restituiscono un indirizzo o questo non risulta postalizzabile.
+
+
+        - `REGISTRIES_SENDER` (Banche Dati - Ente Mittente):
+          - Fonte primaria: Recapito Generale (ANPR / Infocamere).
+          - Fallback: Utilizzo del Recapito Speciale (se valorizzato) qualora la fonte primaria risulti assente o non postalizzabile.
+          - Caso di fallimento: Né la fonte primaria né quella di fallback restituiscono un indirizzo o questo non risulta postalizzabile.
       enum:
         - ONLY_SENDER
         - SENDER_REGISTRIES
