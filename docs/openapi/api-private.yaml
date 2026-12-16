@@ -82,7 +82,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: './schemas-campaign.yaml#/components/schemas/Campaign'
+                allOf:
+                  - $ref: './schemas-campaign.yaml#/components/schemas/Campaign'
+                  - type: object
+                    properties:
+                      digitalAddressSearchConfiguration:
+                        $ref: '#/components/schemas/DigitalAddressSearchConfigurationResponse'
         '400':
           description: Parametri non validi
           content:
@@ -163,3 +168,43 @@ components:
           description: >-
             Chiave da usare per richiedere la pagina successiva.
             Assente quando moreResult è false.
+
+    DigitalAddressSearchConfigurationResponse:
+      type: object
+      description: Configurazione delle sorgenti di ricerca dei recapiti digitali e dell'abilitazione SERCQ.
+      required:
+        - pec
+        - sms
+        - email
+        - sercqEnabled
+        - source
+      properties:
+        pec:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito PEC.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        sms:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito SMS.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        email:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito Email.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        sercqEnabled:
+          type: boolean
+          description: Indica se la ricerca tramite SERCQ è abilitata.
+        source:
+          type: string
+          description: Sorgente di origine della configurazione dei recapiti digitali.
+
+    DigitalAddressSource:
+      type: string
+      description: Sorgente di ricerca per i recapiti digitali.
+      enum:
+        - SENDER
+        - SPECIAL
+        - PLATFORM
