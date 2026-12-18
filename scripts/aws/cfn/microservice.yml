@@ -166,11 +166,11 @@ Parameters:
   # Logging parameters
   WireTapLogActivation:
     Type: String
-    Default: false
+    Default: 'false'
     Description: Activation of wire logs
     AllowedValues:
-      - true
-      - false
+      - 'true'
+      - 'false'
 
   PnCronAnalyzer:
     Type: String
@@ -184,18 +184,18 @@ Parameters:
 
   MountEfs:
     Type: String
-    Default: false
+    Default: 'false'
     AllowedValues:
       - "true"
       - "false"
 
   CampaignsTableName:
-   Type: String
-   Description: "Campaigns Dynamo table name"
+    Type: String
+    Description: "Campaigns Dynamo table name"
 
   CampaignsTableArn:
-   Type: String
-   Description: ARN of dynamodb table containing campaigns
+    Type: String
+    Description: ARN of dynamodb table containing campaigns
 
 Resources:
 
@@ -227,18 +227,17 @@ Resources:
         ContainerEnvEntry4: !Sub 'CORS_ALLOWED_DOMAINS=${CorsAllowedDomains}'
         ContainerEnvEntry5: !Sub 'PN_CAMPAIGNS_DAO_CAMPAIGNSTABLE_NAME=${CampaignsTableName}'
         ECSClusterName: !Ref ECSClusterName
-        Subnets: !Join [ ',', !Ref SubnetsIds ]
+        Subnets: !Ref SubnetsIds
         VpcId: !Ref VpcId
         EcsDefaultSecurityGroup: !Ref EcsDefaultSecurityGroup
         LoadBalancerListenerArn: !Ref ApplicationLoadBalancerListenerArn
         LoadbalancerRulePriority: !Ref MicroserviceNumber
-        TaskRoleManagedPolicyArn: !Ref CampaignTaskManagedPolicy #############################################
+        TaskRoleManagedPolicyArn: !Ref CampaignTaskManagedPolicy
         AlbSecurityGroup: !Ref AlbSecurityGroup
         EcsLogGroup: !Ref EcsCampaignLogGroup
         LogAlarmStrategyV1: !Ref LogAlarmStrategy
         CpuArchitecture: !Ref CpuArchitecture
-        JavaToolOptions: !Join
-          - !Ref JavaToolOptions
+        JavaToolOptions: !Ref JavaToolOptions
         EfsFilesystem: !Ref FargateEFSFileSystemID
         MountEfs: !Ref MountEfs
         WireTapLogActivation: !Ref WireTapLogActivation
@@ -247,18 +246,18 @@ Resources:
   CampaignMicroserviceCloudWatchDashboard:
     Type: AWS::CloudFormation::Stack
     Properties:
-    TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/microservice-cloudwatch-dashboard.yaml"
-    Parameters:
-    DashboardName: !Sub "${ProjectName}-campaign"
-    DynamoDBTableNames: !Join
-      - ','
-      - - !Ref CampaignsTableName
-    AlarmArns: !Join
-       - ','
-       - - !GetAtt CampaignMicroservice.Outputs.FatalLogsMetricAlarmArn
-    LogGroupsNames: !Join
-       - ','
-       - - !Sub '/aws/ecs/${ProjectName}-campaign'
+      TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/microservice-cloudwatch-dashboard.yaml"
+      Parameters:
+        DashboardName: !Sub "${ProjectName}-campaign"
+        DynamoDBTableNames: !Join
+          - ','
+          - - !Ref CampaignsTableName
+        AlarmArns: !Join
+          - ','
+          - - !GetAtt CampaignMicroservice.Outputs.FatalLogsMetricAlarmArn
+        LogGroupsNames: !Join
+          - ','
+          - - !Sub '/aws/ecs/${ProjectName}-campaign'
 
   # Grant operational rights to Pn-Campaign microservice
   CampaignTaskManagedPolicy:
@@ -274,3 +273,9 @@ Resources:
               - 'dynamodb:UpdateItem'
             Resource:
               - !Sub "${CampaignsTableArn}"
+          - Effect: Allow
+            Action:
+              - ssm:GetParameter
+              - ssm:GetParameters
+            Resource:
+              - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/config/campaign/search-digital-domicile'
