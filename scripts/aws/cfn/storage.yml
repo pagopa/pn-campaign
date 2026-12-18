@@ -25,10 +25,52 @@ Parameters:
     Description: 'Where to send CDC'
 
 Resources:
-    NullResource:
-        Type: AWS::CloudFormation::WaitConditionHandle
+
+
+  CampaignTable:
+    Type: AWS::DynamoDB::Table
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Retain
+    Properties:
+      TableName: !Sub '${ProjectName}-campaign'
+      AttributeDefinitions:
+        - AttributeName: "campaignId"
+          AttributeType: "S"
+        - AttributeName: "senderId"
+          AttributeType: "S"
+      KeySchema:
+        - AttributeName: "campaignId"
+          KeyType: "HASH"
+        - AttributeName: "senderId"
+          KeyType: "RANGE"
+      GlobalSecondaryIndexes:
+        - IndexName: "senderId-gsi"
+          KeySchema:
+            - AttributeName: "senderId"
+              KeyType: "HASH"
+          Projection:
+            ProjectionType: "ALL"
+      BillingMode: "PAY_PER_REQUEST"
+      KinesisStreamSpecification:
+        StreamArn: !Ref CdcKinesisSourceStreamArn
+      StreamSpecification:
+        StreamViewType: NEW_IMAGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+
+  PnCampaignLogGroup:
+    Type: AWS::CloudFormation::Stack
+    UpdateReplacePolicy: Retain
+    DeletionPolicy: Retain
+    Properties:
+      TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/log-group.yaml"
+      Parameters:
+        LogGroupName: !Sub '${ProjectName}-campaign'
+        LogsKinesisSourceStreamArn: !Ref CdcKinesisSourceStreamArn
+        LogGroupRetention: !Ref LogRetention
 
 Outputs:
-    SampleOutput:
-      Description: A Sample Output
-      Value: 'na'
+
+  EcsCampaignLogGroup:
+    Value: !GetAtt PnCampaignLogGroup.Outputs.LogGroupName
