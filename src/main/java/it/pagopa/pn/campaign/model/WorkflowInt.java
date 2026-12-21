@@ -12,8 +12,8 @@ import java.util.Set;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class WorkFlowDto {
+public class WorkflowInt {
     private String workflowId;
-    private Set<WorkflowDesiredFeedback> desiredFeedback;
-    private List<WorkFlowStepDto> steps;
+    private Set<WorkflowDesiredFeedbackType> desiredFeedback;
+    private List<WorkflowStepInt> steps;
 }

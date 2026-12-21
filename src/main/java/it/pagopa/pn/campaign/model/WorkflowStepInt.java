@@ -13,7 +13,7 @@ import java.util.Set;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class WorkFlowStepDto {
+public class WorkflowStepInt {
     private ChannelType channel;
     private Set<RecipientTypeInt> recipientType;
     private Duration timeout;

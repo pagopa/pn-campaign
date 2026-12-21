@@ -1,10 +1,8 @@
 package it.pagopa.pn.campaign.middleware.dao.campaign.mapper;
 
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
-import it.pagopa.pn.campaign.model.Campaign;
-import it.pagopa.pn.campaign.model.ChannelType;
-import it.pagopa.pn.campaign.model.WorkFlowDto;
-import it.pagopa.pn.campaign.model.WorkFlowStepDto;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
+import it.pagopa.pn.campaign.model.*;
 
 import java.time.ZoneOffset;
 import java.util.Collections;
@@ -18,12 +16,12 @@ public final class CampaignMapper {
     private CampaignMapper() {
     }
 
-    public static Campaign toDto(CampaignEntity entity) {
+    public static CampaignInt toDto(CampaignEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .campaignId(entity.getCampaignId())
                 .senderId(entity.getSenderId())
                 .title(entity.getTitle())
@@ -45,14 +43,14 @@ public final class CampaignMapper {
                 .build();
     }
 
-    private static WorkFlowDto toWorkflowDto(WorkflowEntity entity) {
-        return WorkFlowDto.builder()
+    private static WorkflowInt toWorkflowDto(WorkflowEntity entity) {
+        return WorkflowInt.builder()
                 .workflowId(entity.getWorkflowId())
                 .desiredFeedback(entity.getDesiredFeedback() == null
                         ? Collections.emptySet()
                         : entity.getDesiredFeedback().stream()
                         .filter(Objects::nonNull)
-                        .map(df -> it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.valueOf(df.name()))
+                        .map(df -> WorkflowDesiredFeedbackType.valueOf(df.name()))
                         .collect(Collectors.toSet()))
                 .steps(entity.getSteps() == null
                         ? Collections.emptyList()
@@ -63,8 +61,8 @@ public final class CampaignMapper {
                 .build();
     }
 
-    private static WorkFlowStepDto toStepDto(WorkflowStepEntity entity) {
-        return WorkFlowStepDto.builder()
+    private static WorkflowStepInt toStepDto(WorkflowStepEntity entity) {
+        return WorkflowStepInt.builder()
                 .channel(entity.getChannel() == null
                         ? null
                         : ChannelType.valueOf(entity.getChannel().name()))
@@ -82,7 +80,7 @@ public final class CampaignMapper {
                 .build();
     }
 
-    public static CampaignEntity toEntity(Campaign dto) {
+    public static CampaignEntity toEntity(CampaignInt dto) {
         if (dto == null) {
             return null;
         }
@@ -109,7 +107,7 @@ public final class CampaignMapper {
                 .build();
     }
 
-    private static WorkflowEntity toWorkflowEntity(WorkFlowDto dto) {
+    private static WorkflowEntity toWorkflowEntity(WorkflowInt dto) {
         return WorkflowEntity.builder()
                 .workflowId(dto.getWorkflowId())
                 .desiredFeedback(emptyToNull(dto.getDesiredFeedback() == null
@@ -127,7 +125,7 @@ public final class CampaignMapper {
                 .build();
     }
 
-    private static WorkflowStepEntity toStepEntity(WorkFlowStepDto dto) {
+    private static WorkflowStepEntity toStepEntity(WorkflowStepInt dto) {
         return WorkflowStepEntity.builder()
                 .channel(dto.getChannel() == null
                         ? null

@@ -1,6 +1,6 @@
 package it.pagopa.pn.campaign.model;
 
-public enum WorkflowDesiredFeedback {
+public enum WorkflowDesiredFeedbackType {
     VIEWED,
     PAID
 }
