@@ -425,8 +425,8 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                 .desiredFeedback(Set.of(StepDesiredFeedback.RECEIVED, StepDesiredFeedback.SENT))
                 .sensitiveContent(true)
                 .build();
-        WorkflowEntity workflow = campaign.getWorkflow().get(0);
-        workflow.setSteps(List.of(workflow.getSteps().get(0), secondStep));
+        WorkflowEntity workflow = campaign.getWorkflow().getFirst();
+        workflow.setSteps(List.of(workflow.getSteps().getFirst(), secondStep));
         cleanAndInsert(campaign);
 
         //When
@@ -437,7 +437,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertNotNull(result);
             Assertions.assertEquals(1, result.getWorkflow().size());
 
-            WorkflowEntity resultWorkflow = result.getWorkflow().get(0);
+            WorkflowEntity resultWorkflow = result.getWorkflow().getFirst();
             Assertions.assertEquals("workflow-campaign-1", resultWorkflow.getWorkflowId());
             Assertions.assertEquals(
                     Set.of(WorkflowDesiredFeedback.VIEWED, WorkflowDesiredFeedback.PAID),
@@ -481,7 +481,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
     void getByCampaignIdAndSenderIdWorkflowWithoutDesiredFeedback() {
         //Given
         CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
-        campaign.getWorkflow().get(0).setDesiredFeedback(null);
+        campaign.getWorkflow().getFirst().setDesiredFeedback(null);
         cleanAndInsert(campaign);
 
         //When
@@ -490,8 +490,8 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
             //Then
             Assertions.assertNotNull(result);
-            Assertions.assertNull(result.getWorkflow().get(0).getDesiredFeedback());
-            Assertions.assertEquals(1, result.getWorkflow().get(0).getSteps().size());
+            Assertions.assertNull(result.getWorkflow().getFirst().getDesiredFeedback());
+            Assertions.assertEquals(1, result.getWorkflow().getFirst().getSteps().size());
         } finally {
             cleanup(campaign);
         }
