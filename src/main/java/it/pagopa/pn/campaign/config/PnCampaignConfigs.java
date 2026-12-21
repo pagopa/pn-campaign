@@ -20,6 +20,7 @@ public class PnCampaignConfigs {
     @Data
     public static class Dao {
         private String campaignsTableName;
+        private String campaignWorkflowTemplatesTableName;
     }
 
     @PostConstruct

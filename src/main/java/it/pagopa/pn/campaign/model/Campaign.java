@@ -21,7 +21,7 @@ public class Campaign {
     private OffsetDateTime endDate;
     private CampaignStatus status;
     private String serviceId;
-    private List<WorkFlowDto> workflow;
+    private List<WorkflowDto> workflow;
     private String taxonomyCode;
     private String serviceName;
 }

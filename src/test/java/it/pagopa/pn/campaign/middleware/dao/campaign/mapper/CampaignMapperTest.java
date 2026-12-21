@@ -7,11 +7,7 @@ import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedbac
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
-import it.pagopa.pn.campaign.model.Campaign;
-import it.pagopa.pn.campaign.model.ChannelType;
-import it.pagopa.pn.campaign.model.StepDesiredFeedbackType;
-import it.pagopa.pn.campaign.model.WorkFlowDto;
-import it.pagopa.pn.campaign.model.WorkFlowStepDto;
+import it.pagopa.pn.campaign.model.*;
 import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Test;
 
@@ -74,15 +70,15 @@ class CampaignMapperTest {
         assertEquals("TAX-1", dto.getTaxonomyCode());
 
         assertEquals(1, dto.getWorkflow().size());
-        WorkFlowDto workflow = dto.getWorkflow().getFirst();
+        WorkflowDto workflow = dto.getWorkflow().getFirst();
         assertEquals("wf-1", workflow.getWorkflowId());
         assertEquals(
-                Set.of(it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.VIEWED,
-                        it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.PAID),
+                Set.of(WorkflowDesiredFeedbackType.VIEWED,
+                        WorkflowDesiredFeedbackType.PAID),
                 workflow.getDesiredFeedback());
 
         assertEquals(1, workflow.getSteps().size());
-        WorkFlowStepDto step = workflow.getSteps().getFirst();
+        WorkflowStepDto step = workflow.getSteps().getFirst();
         assertEquals(ChannelType.EMAIL, step.getChannel());
         assertEquals(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG), step.getRecipientType());
         assertEquals(Duration.ofHours(48), step.getTimeout());
@@ -181,9 +177,9 @@ class CampaignMapperTest {
         stepFeedback.add(StepDesiredFeedback.SKIP);
         entity.getWorkflow().getFirst().getSteps().getFirst().setDesiredFeedback(stepFeedback);
 
-        WorkFlowDto workflow = CampaignMapper.toDto(entity).getWorkflow().getFirst();
+        WorkflowDto workflow = CampaignMapper.toDto(entity).getWorkflow().getFirst();
 
-        assertEquals(Set.of(it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.PAID), workflow.getDesiredFeedback());
+        assertEquals(Set.of(WorkflowDesiredFeedbackType.PAID), workflow.getDesiredFeedback());
         assertEquals(Set.of(StepDesiredFeedbackType.SKIP), workflow.getSteps().getFirst().getDesiredFeedback());
     }
 
@@ -197,7 +193,7 @@ class CampaignMapperTest {
         step.setTimeout(null);
         step.setSensitiveContent(null);
 
-        WorkFlowStepDto dto = CampaignMapper.toDto(entity).getWorkflow().getFirst().getSteps().getFirst();
+        WorkflowStepDto dto = CampaignMapper.toDto(entity).getWorkflow().getFirst().getSteps().getFirst();
 
         assertNull(dto.getChannel());
         assertNull(dto.getTimeout());
@@ -283,7 +279,7 @@ class CampaignMapperTest {
     @Test
     void toEntityEmptyStepSetsBecomeNull() {
         Campaign dto = buildDto();
-        WorkFlowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setRecipientType(Collections.emptySet());
         step.setDesiredFeedback(Collections.emptySet());
 
@@ -296,7 +292,7 @@ class CampaignMapperTest {
     @Test
     void toEntityNullStepSetsStayNull() {
         Campaign dto = buildDto();
-        WorkFlowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setRecipientType(null);
         step.setDesiredFeedback(null);
 
@@ -325,7 +321,7 @@ class CampaignMapperTest {
     @Test
     void toEntityStepWithNullFields() {
         Campaign dto = buildDto();
-        WorkFlowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setChannel(null);
         step.setTimeout(null);
         step.setSensitiveContent(null);
@@ -340,14 +336,14 @@ class CampaignMapperTest {
     @Test
     void toEntityFiltersNullWorkflowsAndSteps() {
         Campaign dto = buildDto();
-        WorkFlowDto workflow = dto.getWorkflow().getFirst();
+        WorkflowDto workflow = dto.getWorkflow().getFirst();
 
-        List<WorkFlowStepDto> steps = new ArrayList<>();
+        List<WorkflowStepDto> steps = new ArrayList<>();
         steps.add(null);
         steps.add(workflow.getSteps().getFirst());
         workflow.setSteps(steps);
 
-        List<WorkFlowDto> workflows = new ArrayList<>();
+        List<WorkflowDto> workflows = new ArrayList<>();
         workflows.add(null);
         workflows.add(workflow);
         dto.setWorkflow(workflows);
@@ -361,9 +357,9 @@ class CampaignMapperTest {
     @Test
     void toEntityFiltersNullDesiredFeedbackValues() {
         Campaign dto = buildDto();
-        Set<it.pagopa.pn.campaign.model.WorkflowDesiredFeedback> workflowFeedback = new java.util.HashSet<>();
+        Set<WorkflowDesiredFeedbackType> workflowFeedback = new java.util.HashSet<>();
         workflowFeedback.add(null);
-        workflowFeedback.add(it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.VIEWED);
+        workflowFeedback.add(WorkflowDesiredFeedbackType.VIEWED);
         dto.getWorkflow().getFirst().setDesiredFeedback(workflowFeedback);
 
         Set<StepDesiredFeedbackType> stepFeedback = new java.util.HashSet<>();
@@ -419,8 +415,8 @@ class CampaignMapperTest {
     void workflowDesiredFeedbackEnumsHaveSameValues() {
         Arrays.stream(WorkflowDesiredFeedback.values()).forEach(value ->
                 assertDoesNotThrow(() ->
-                        it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.valueOf(value.name())));
-        Arrays.stream(it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.values()).forEach(value ->
+                        WorkflowDesiredFeedbackType.valueOf(value.name())));
+        Arrays.stream(WorkflowDesiredFeedbackType.values()).forEach(value ->
                 assertDoesNotThrow(() -> WorkflowDesiredFeedback.valueOf(value.name())));
     }
 
@@ -465,7 +461,7 @@ class CampaignMapperTest {
     }
 
     private static Campaign buildDto() {
-        WorkFlowStepDto step = WorkFlowStepDto.builder()
+        WorkflowStepDto step = WorkflowStepDto.builder()
                 .channel(ChannelType.EMAIL)
                 .recipientType(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG))
                 .timeout(Duration.ofHours(48))
@@ -473,11 +469,11 @@ class CampaignMapperTest {
                 .sensitiveContent(true)
                 .build();
 
-        WorkFlowDto workflow = WorkFlowDto.builder()
+        WorkflowDto workflow = WorkflowDto.builder()
                 .workflowId("wf-1")
                 .desiredFeedback(Set.of(
-                        it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.VIEWED,
-                        it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.PAID))
+                        WorkflowDesiredFeedbackType.VIEWED,
+                        WorkflowDesiredFeedbackType.PAID))
                 .steps(List.of(step))
                 .build();
 
