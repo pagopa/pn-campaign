@@ -34,6 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -371,6 +372,47 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //Then
         Assertions.assertNull(result);
+    }
+
+    @Test
+    void createPersistsCampaign() {
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-create");
+        cleanup(campaign);
+
+        try {
+            CampaignEntity result = campaignDao.create(campaign);
+
+            Assertions.assertNotNull(result);
+            Assertions.assertEquals(campaign, result);
+            Assertions.assertEquals(campaign,
+                    campaignDao.getByCampaignIdAndSenderId(campaign.getCampaignId(), SENDER_ID).block(d));
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
+    @Test
+    void createGeneratesNewIdWhenCampaignIdAlreadyExists() {
+        String conflictingCampaignId = "campaign-create-conflict";
+        CampaignEntity existingCampaign = newCampaign(SENDER_ID, conflictingCampaignId);
+        CampaignEntity newCampaign = newCampaign(SENDER_ID, conflictingCampaignId);
+        newCampaign.setTitle("new campaign");
+        cleanAndInsert(existingCampaign);
+
+        try {
+            CampaignEntity result = campaignDao.create(newCampaign);
+
+            Assertions.assertNotNull(result);
+            Assertions.assertNotEquals(conflictingCampaignId, result.getCampaignId());
+            Assertions.assertDoesNotThrow(() -> UUID.fromString(result.getCampaignId()));
+            Assertions.assertEquals("new campaign", result.getTitle());
+            Assertions.assertEquals(existingCampaign,
+                    campaignDao.getByCampaignIdAndSenderId(conflictingCampaignId, SENDER_ID).block(d));
+            Assertions.assertEquals(newCampaign,
+                    campaignDao.getByCampaignIdAndSenderId(result.getCampaignId(), SENDER_ID).block(d));
+        } finally {
+            cleanup(existingCampaign, newCampaign);
+        }
     }
 
     @Test
