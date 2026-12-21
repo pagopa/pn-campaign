@@ -56,7 +56,7 @@ class CampaignMapperTest {
 
     @Test
     void toDtoMapsAllFields() {
-        Campaign dto = CampaignMapper.toDto(buildEntity());
+        CampaignInt dto = CampaignMapper.toDto(buildEntity());
 
         assertEquals("camp-1", dto.getCampaignId());
         assertEquals("sender-1", dto.getSenderId());
@@ -70,7 +70,7 @@ class CampaignMapperTest {
         assertEquals("TAX-1", dto.getTaxonomyCode());
 
         assertEquals(1, dto.getWorkflow().size());
-        WorkflowDto workflow = dto.getWorkflow().getFirst();
+        WorkflowInt workflow = dto.getWorkflow().getFirst();
         assertEquals("wf-1", workflow.getWorkflowId());
         assertEquals(
                 Set.of(WorkflowDesiredFeedbackType.VIEWED,
@@ -78,7 +78,7 @@ class CampaignMapperTest {
                 workflow.getDesiredFeedback());
 
         assertEquals(1, workflow.getSteps().size());
-        WorkflowStepDto step = workflow.getSteps().getFirst();
+        WorkflowStepInt step = workflow.getSteps().getFirst();
         assertEquals(ChannelType.EMAIL, step.getChannel());
         assertEquals(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG), step.getRecipientType());
         assertEquals(Duration.ofHours(48), step.getTimeout());
@@ -88,7 +88,7 @@ class CampaignMapperTest {
 
     @Test
     void toDtoStartAndEndDateAreInUtc() {
-        Campaign dto = CampaignMapper.toDto(buildEntity());
+        CampaignInt dto = CampaignMapper.toDto(buildEntity());
 
         assertEquals(ZoneOffset.UTC, dto.getStartDate().getOffset());
         assertEquals(ZoneOffset.UTC, dto.getEndDate().getOffset());
@@ -102,7 +102,7 @@ class CampaignMapperTest {
         entity.setStatus(null);
         entity.setServiceName(null);
 
-        Campaign dto = CampaignMapper.toDto(entity);
+        CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertNull(dto.getStartDate());
         assertNull(dto.getEndDate());
@@ -115,7 +115,7 @@ class CampaignMapperTest {
         CampaignEntity entity = buildEntity();
         entity.setWorkflow(null);
 
-        Campaign dto = CampaignMapper.toDto(entity);
+        CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertNotNull(dto.getWorkflow());
         assertTrue(dto.getWorkflow().isEmpty());
@@ -126,7 +126,7 @@ class CampaignMapperTest {
         CampaignEntity entity = buildEntity();
         entity.getWorkflow().getFirst().setSteps(null);
 
-        Campaign dto = CampaignMapper.toDto(entity);
+        CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertNotNull(dto.getWorkflow().getFirst().getSteps());
         assertTrue(dto.getWorkflow().getFirst().getSteps().isEmpty());
@@ -137,7 +137,7 @@ class CampaignMapperTest {
         CampaignEntity entity = buildEntity();
         entity.getWorkflow().getFirst().setDesiredFeedback(null);
 
-        Campaign dto = CampaignMapper.toDto(entity);
+        CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertNotNull(dto.getWorkflow().getFirst().getDesiredFeedback());
         assertTrue(dto.getWorkflow().getFirst().getDesiredFeedback().isEmpty());
@@ -158,7 +158,7 @@ class CampaignMapperTest {
         workflows.add(workflow);
         entity.setWorkflow(workflows);
 
-        Campaign dto = CampaignMapper.toDto(entity);
+        CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertEquals(1, dto.getWorkflow().size());
         assertEquals(1, dto.getWorkflow().getFirst().getSteps().size());
@@ -177,7 +177,7 @@ class CampaignMapperTest {
         stepFeedback.add(StepDesiredFeedback.SKIP);
         entity.getWorkflow().getFirst().getSteps().getFirst().setDesiredFeedback(stepFeedback);
 
-        WorkflowDto workflow = CampaignMapper.toDto(entity).getWorkflow().getFirst();
+        WorkflowInt workflow = CampaignMapper.toDto(entity).getWorkflow().getFirst();
 
         assertEquals(Set.of(WorkflowDesiredFeedbackType.PAID), workflow.getDesiredFeedback());
         assertEquals(Set.of(StepDesiredFeedbackType.SKIP), workflow.getSteps().getFirst().getDesiredFeedback());
@@ -193,7 +193,7 @@ class CampaignMapperTest {
         step.setTimeout(null);
         step.setSensitiveContent(null);
 
-        WorkflowStepDto dto = CampaignMapper.toDto(entity).getWorkflow().getFirst().getSteps().getFirst();
+        WorkflowStepInt dto = CampaignMapper.toDto(entity).getWorkflow().getFirst().getSteps().getFirst();
 
         assertNull(dto.getChannel());
         assertNull(dto.getTimeout());
@@ -236,7 +236,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityConvertsOffsetDateTimeWithNonUtcOffsetToSameInstant() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.setStartDate(OffsetDateTime.parse("2026-01-01T11:00:00+01:00"));
 
         CampaignEntity entity = CampaignMapper.toEntity(dto);
@@ -246,7 +246,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityNullOptionalFields() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.setStartDate(null);
         dto.setEndDate(null);
         dto.setStatus(null);
@@ -262,7 +262,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityNullWorkflowStaysNull() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.setWorkflow(null);
 
         assertNull(CampaignMapper.toEntity(dto).getWorkflow());
@@ -270,7 +270,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityNullStepsStaysNull() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.getWorkflow().getFirst().setSteps(null);
 
         assertNull(CampaignMapper.toEntity(dto).getWorkflow().getFirst().getSteps());
@@ -278,8 +278,8 @@ class CampaignMapperTest {
 
     @Test
     void toEntityEmptyStepSetsBecomeNull() {
-        Campaign dto = buildDto();
-        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        CampaignInt dto = buildDto();
+        WorkflowStepInt step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setRecipientType(Collections.emptySet());
         step.setDesiredFeedback(Collections.emptySet());
 
@@ -291,8 +291,8 @@ class CampaignMapperTest {
 
     @Test
     void toEntityNullStepSetsStayNull() {
-        Campaign dto = buildDto();
-        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        CampaignInt dto = buildDto();
+        WorkflowStepInt step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setRecipientType(null);
         step.setDesiredFeedback(null);
 
@@ -304,7 +304,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityEmptyWorkflowDesiredFeedbackBecomesNull() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.getWorkflow().getFirst().setDesiredFeedback(Collections.emptySet());
 
         assertNull(CampaignMapper.toEntity(dto).getWorkflow().getFirst().getDesiredFeedback());
@@ -312,7 +312,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityNullWorkflowDesiredFeedbackStaysNull() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         dto.getWorkflow().getFirst().setDesiredFeedback(null);
 
         assertNull(CampaignMapper.toEntity(dto).getWorkflow().getFirst().getDesiredFeedback());
@@ -320,8 +320,8 @@ class CampaignMapperTest {
 
     @Test
     void toEntityStepWithNullFields() {
-        Campaign dto = buildDto();
-        WorkflowStepDto step = dto.getWorkflow().getFirst().getSteps().getFirst();
+        CampaignInt dto = buildDto();
+        WorkflowStepInt step = dto.getWorkflow().getFirst().getSteps().getFirst();
         step.setChannel(null);
         step.setTimeout(null);
         step.setSensitiveContent(null);
@@ -335,15 +335,15 @@ class CampaignMapperTest {
 
     @Test
     void toEntityFiltersNullWorkflowsAndSteps() {
-        Campaign dto = buildDto();
-        WorkflowDto workflow = dto.getWorkflow().getFirst();
+        CampaignInt dto = buildDto();
+        WorkflowInt workflow = dto.getWorkflow().getFirst();
 
-        List<WorkflowStepDto> steps = new ArrayList<>();
+        List<WorkflowStepInt> steps = new ArrayList<>();
         steps.add(null);
         steps.add(workflow.getSteps().getFirst());
         workflow.setSteps(steps);
 
-        List<WorkflowDto> workflows = new ArrayList<>();
+        List<WorkflowInt> workflows = new ArrayList<>();
         workflows.add(null);
         workflows.add(workflow);
         dto.setWorkflow(workflows);
@@ -356,7 +356,7 @@ class CampaignMapperTest {
 
     @Test
     void toEntityFiltersNullDesiredFeedbackValues() {
-        Campaign dto = buildDto();
+        CampaignInt dto = buildDto();
         Set<WorkflowDesiredFeedbackType> workflowFeedback = new java.util.HashSet<>();
         workflowFeedback.add(null);
         workflowFeedback.add(WorkflowDesiredFeedbackType.VIEWED);
@@ -386,9 +386,9 @@ class CampaignMapperTest {
 
     @Test
     void roundTripDtoEntityDtoKeepsData() {
-        Campaign original = buildDto();
+        CampaignInt original = buildDto();
 
-        Campaign result = CampaignMapper.toDto(CampaignMapper.toEntity(original));
+        CampaignInt result = CampaignMapper.toDto(CampaignMapper.toEntity(original));
 
         assertEquals(original, result);
     }
@@ -460,8 +460,8 @@ class CampaignMapperTest {
                 .build();
     }
 
-    private static Campaign buildDto() {
-        WorkflowStepDto step = WorkflowStepDto.builder()
+    private static CampaignInt buildDto() {
+        WorkflowStepInt step = WorkflowStepInt.builder()
                 .channel(ChannelType.EMAIL)
                 .recipientType(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG))
                 .timeout(Duration.ofHours(48))
@@ -469,7 +469,7 @@ class CampaignMapperTest {
                 .sensitiveContent(true)
                 .build();
 
-        WorkflowDto workflow = WorkflowDto.builder()
+        WorkflowInt workflow = WorkflowInt.builder()
                 .workflowId("wf-1")
                 .desiredFeedback(Set.of(
                         WorkflowDesiredFeedbackType.VIEWED,
@@ -477,7 +477,7 @@ class CampaignMapperTest {
                 .steps(List.of(step))
                 .build();
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .campaignId("camp-1")
                 .senderId("sender-1")
                 .title("title")
