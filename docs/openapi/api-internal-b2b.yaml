@@ -129,7 +129,7 @@ paths:
     ###                                 GESTIONE CAMPAGNE                                   ###
     ###########################################################################################
 
-  "/campaign/v1/campaigns/{campaignId}/activation":
+  "/campaign/v1/campaigns/{campaignId}/activate":
     post:
       summary: Attivazione campagna
       description: |-
