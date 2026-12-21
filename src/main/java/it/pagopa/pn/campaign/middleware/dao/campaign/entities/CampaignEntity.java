@@ -49,5 +49,8 @@ public class CampaignEntity {
     @Getter(onMethod=@__({@DynamoDbAttribute("workflow")}))
     private List<WorkflowEntity> workflow;
 
+    @Getter(onMethod_ = {@DynamoDbAttribute("serviceName")})
+    private String serviceName;
+
 }
 

@@ -5,6 +5,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbAttri
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 
 import java.util.List;
+import java.util.Set;
 
 @Builder
 @NoArgsConstructor
@@ -15,11 +16,8 @@ public class WorkflowEntity {
     @Getter(onMethod=@__({@DynamoDbAttribute("workflowId")}))
     private String workflowId;
 
-    @Getter(onMethod=@__({@DynamoDbAttribute("stopOnViewed")}))
-    private Boolean stopOnViewed;
-
-    @Getter(onMethod=@__({@DynamoDbAttribute("stopOnPaid")}))
-    private Boolean stopOnPaid;
+    @Getter(onMethod=@__({@DynamoDbAttribute("desiredFeedback")}))
+    private Set<WorkflowDesiredFeedback> desiredFeedback;
 
     @Getter(onMethod=@__({@DynamoDbAttribute("steps")}))
     private List<WorkflowStepEntity> steps;
