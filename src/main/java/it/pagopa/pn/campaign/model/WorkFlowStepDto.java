@@ -17,6 +17,6 @@ public class WorkFlowStepDto {
     private ChannelType channel;
     private Set<RecipientTypeInt> recipientType;
     private Duration timeout;
-    private Set<DesiredFeedbackType> desiredFeedback;
+    private Set<StepDesiredFeedbackType> desiredFeedback;
     private Boolean sensitiveContent;
 }

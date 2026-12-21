@@ -8,7 +8,8 @@ import it.pagopa.pn.campaign.middleware.dao.campaign.CampaignDaoDynamo;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignChannel;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.DesiredFeedback;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedback;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
@@ -350,6 +351,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertEquals(SENDER_ID, result.getSenderId());
             Assertions.assertEquals("campaign-1", result.getCampaignId());
             Assertions.assertEquals(campaign.getTitle(), result.getTitle());
+            Assertions.assertEquals(campaign.getServiceName(), result.getServiceName());
             Assertions.assertEquals(CampaignStatus.DRAFT, result.getStatus());
         } catch (Exception e) {
             fail(e);
@@ -420,11 +422,11 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                 .channel(CampaignChannel.EMAIL)
                 .recipientType(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG))
                 .timeout(Duration.ofDays(2))
-                .desiredFeedback(Set.of(DesiredFeedback.RECEIVED, DesiredFeedback.SENT))
+                .desiredFeedback(Set.of(StepDesiredFeedback.RECEIVED, StepDesiredFeedback.SENT))
                 .sensitiveContent(true)
                 .build();
-        WorkflowEntity workflow = campaign.getWorkflow().getFirst();
-        workflow.setSteps(List.of(workflow.getSteps().getFirst(), secondStep));
+        WorkflowEntity workflow = campaign.getWorkflow().get(0);
+        workflow.setSteps(List.of(workflow.getSteps().get(0), secondStep));
         cleanAndInsert(campaign);
 
         //When
@@ -435,17 +437,20 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertNotNull(result);
             Assertions.assertEquals(1, result.getWorkflow().size());
 
-            WorkflowEntity resultWorkflow = result.getWorkflow().getFirst();
+            WorkflowEntity resultWorkflow = result.getWorkflow().get(0);
             Assertions.assertEquals("workflow-campaign-1", resultWorkflow.getWorkflowId());
-            Assertions.assertEquals(Boolean.TRUE, resultWorkflow.getStopOnViewed());
-            Assertions.assertEquals(Boolean.FALSE, resultWorkflow.getStopOnPaid());
+            Assertions.assertEquals(
+                    Set.of(WorkflowDesiredFeedback.VIEWED, WorkflowDesiredFeedback.PAID),
+                    resultWorkflow.getDesiredFeedback());
             Assertions.assertEquals(2, resultWorkflow.getSteps().size());
 
             WorkflowStepEntity step = resultWorkflow.getSteps().get(1);
             Assertions.assertEquals(CampaignChannel.EMAIL, step.getChannel());
             Assertions.assertEquals(Duration.ofDays(2), step.getTimeout());
             Assertions.assertEquals(Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG), step.getRecipientType());
-            Assertions.assertEquals(Set.of(DesiredFeedback.RECEIVED, DesiredFeedback.SENT), step.getDesiredFeedback());
+            Assertions.assertEquals(
+                    Set.of(StepDesiredFeedback.RECEIVED, StepDesiredFeedback.SENT),
+                    step.getDesiredFeedback());
             Assertions.assertEquals(Boolean.TRUE, step.getSensitiveContent());
         } finally {
             cleanup(campaign);
@@ -472,6 +477,26 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         }
     }
 
+    @Test
+    void getByCampaignIdAndSenderIdWorkflowWithoutDesiredFeedback() {
+        //Given
+        CampaignEntity campaign = newCampaign(SENDER_ID, "campaign-1");
+        campaign.getWorkflow().get(0).setDesiredFeedback(null);
+        cleanAndInsert(campaign);
+
+        //When
+        try {
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+
+            //Then
+            Assertions.assertNotNull(result);
+            Assertions.assertNull(result.getWorkflow().get(0).getDesiredFeedback());
+            Assertions.assertEquals(1, result.getWorkflow().get(0).getSteps().size());
+        } finally {
+            cleanup(campaign);
+        }
+    }
+
     // ------------------------------------------------------------------
     // helper
     // ------------------------------------------------------------------
@@ -486,6 +511,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         c.setEndDate(Instant.parse("2025-12-31T00:00:00Z"));
         c.setStatus(CampaignStatus.DRAFT);
         c.setServiceId("service-1");
+        c.setServiceName("service name");
         c.setTaxonomyCode("010101P");
         c.setWorkflow(List.of(newWorkflow("workflow-" + campaignId)));
         return c;
@@ -496,14 +522,13 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                 .channel(CampaignChannel.IO)
                 .recipientType(Set.of(RecipientTypeInt.PF))
                 .timeout(Duration.ofHours(48))
-                .desiredFeedback(Set.of(DesiredFeedback.READ))
+                .desiredFeedback(Set.of(StepDesiredFeedback.READ))
                 .sensitiveContent(false)
                 .build();
 
         return WorkflowEntity.builder()
                 .workflowId(workflowId)
-                .stopOnViewed(true)
-                .stopOnPaid(false)
+                .desiredFeedback(Set.of(WorkflowDesiredFeedback.VIEWED, WorkflowDesiredFeedback.PAID))
                 .steps(List.of(step))
                 .build();
     }

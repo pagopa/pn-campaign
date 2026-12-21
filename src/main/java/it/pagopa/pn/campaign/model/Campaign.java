@@ -23,4 +23,5 @@ public class Campaign {
     private String serviceId;
     private List<WorkFlowDto> workflow;
     private String taxonomyCode;
+    private String serviceName;
 }

@@ -1,6 +1,6 @@
 package it.pagopa.pn.campaign.model;
 
-public enum DesiredFeedbackType {
+public enum StepDesiredFeedbackType {
     READ,
     RECEIVED,
     SENT,

@@ -3,7 +3,6 @@ package it.pagopa.pn.campaign.middleware.dao.campaign.mapper;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
 import it.pagopa.pn.campaign.model.Campaign;
 import it.pagopa.pn.campaign.model.ChannelType;
-import it.pagopa.pn.campaign.model.DesiredFeedbackType;
 import it.pagopa.pn.campaign.model.WorkFlowDto;
 import it.pagopa.pn.campaign.model.WorkFlowStepDto;
 
@@ -35,6 +34,7 @@ public final class CampaignMapper {
                         ? null
                         : it.pagopa.pn.campaign.model.CampaignStatus.valueOf(entity.getStatus().name()))
                 .serviceId(entity.getServiceId())
+                .serviceName(entity.getServiceName())
                 .taxonomyCode(entity.getTaxonomyCode())
                 .workflow(entity.getWorkflow() == null
                         ? Collections.emptyList()
@@ -48,8 +48,12 @@ public final class CampaignMapper {
     private static WorkFlowDto toWorkflowDto(WorkflowEntity entity) {
         return WorkFlowDto.builder()
                 .workflowId(entity.getWorkflowId())
-                .stopOnViewed(entity.getStopOnViewed())
-                .stopOnPaid(entity.getStopOnPaid())
+                .desiredFeedback(entity.getDesiredFeedback() == null
+                        ? Collections.emptySet()
+                        : entity.getDesiredFeedback().stream()
+                        .filter(Objects::nonNull)
+                        .map(df -> it.pagopa.pn.campaign.model.WorkflowDesiredFeedback.valueOf(df.name()))
+                        .collect(Collectors.toSet()))
                 .steps(entity.getSteps() == null
                         ? Collections.emptyList()
                         : entity.getSteps().stream()
@@ -72,7 +76,7 @@ public final class CampaignMapper {
                         ? Collections.emptySet()
                         : entity.getDesiredFeedback().stream()
                         .filter(Objects::nonNull)
-                        .map(df -> DesiredFeedbackType.valueOf(df.name()))
+                        .map(df -> it.pagopa.pn.campaign.model.StepDesiredFeedbackType.valueOf(df.name()))
                         .collect(Collectors.toSet()))
                 .sensitiveContent(entity.getSensitiveContent())
                 .build();
@@ -94,6 +98,7 @@ public final class CampaignMapper {
                         ? null
                         : CampaignStatus.valueOf(dto.getStatus().name()))
                 .serviceId(dto.getServiceId())
+                .serviceName(dto.getServiceName())
                 .taxonomyCode(dto.getTaxonomyCode())
                 .workflow(dto.getWorkflow() == null
                         ? null
@@ -107,8 +112,12 @@ public final class CampaignMapper {
     private static WorkflowEntity toWorkflowEntity(WorkFlowDto dto) {
         return WorkflowEntity.builder()
                 .workflowId(dto.getWorkflowId())
-                .stopOnViewed(dto.getStopOnViewed())
-                .stopOnPaid(dto.getStopOnPaid())
+                .desiredFeedback(emptyToNull(dto.getDesiredFeedback() == null
+                        ? null
+                        : dto.getDesiredFeedback().stream()
+                        .filter(Objects::nonNull)
+                        .map(df -> WorkflowDesiredFeedback.valueOf(df.name()))
+                        .collect(Collectors.toSet())))
                 .steps(dto.getSteps() == null
                         ? null
                         : dto.getSteps().stream()
@@ -131,7 +140,7 @@ public final class CampaignMapper {
                         ? null
                         : dto.getDesiredFeedback().stream()
                         .filter(Objects::nonNull)
-                        .map(df -> DesiredFeedback.valueOf(df.name()))
+                        .map(df -> StepDesiredFeedback.valueOf(df.name()))
                         .collect(Collectors.toSet())))
                 .sensitiveContent(dto.getSensitiveContent())
                 .build();

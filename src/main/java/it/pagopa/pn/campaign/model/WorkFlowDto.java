@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder(toBuilder = true)
@@ -13,7 +14,6 @@ import java.util.List;
 @AllArgsConstructor
 public class WorkFlowDto {
     private String workflowId;
-    private Boolean stopOnViewed;
-    private Boolean stopOnPaid;
+    private Set<WorkflowDesiredFeedback> desiredFeedback;
     private List<WorkFlowStepDto> steps;
 }

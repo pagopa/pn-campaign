@@ -26,7 +26,7 @@ public class WorkflowStepEntity {
     private Duration timeout;
 
     @Getter(onMethod=@__({@DynamoDbAttribute("desiredFeedback")}))
-    private Set<DesiredFeedback> desiredFeedback;
+    private Set<StepDesiredFeedback> desiredFeedback;
 
     @Getter(onMethod=@__({@DynamoDbAttribute("sensitiveContent")}))
     private Boolean sensitiveContent;
