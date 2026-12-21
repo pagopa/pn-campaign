@@ -32,7 +32,6 @@ import java.util.Set;
 })
 public class CampaignWorkflowTemplateDaoDynamoIT extends AbstractTestConfiguration {
 
-    private static final Duration TIMEOUT = Duration.ofMillis(60000);
     private static final String WORKFLOW_ID = "workflow-template-it-1";
 
     @Autowired
@@ -60,7 +59,7 @@ public class CampaignWorkflowTemplateDaoDynamoIT extends AbstractTestConfigurati
 
         try {
             CampaignWorkflowTemplateEntity result =
-                    campaignWorkflowTemplateDao.getByWorkflowId(WORKFLOW_ID).block(TIMEOUT);
+                    campaignWorkflowTemplateDao.getByWorkflowId(WORKFLOW_ID);
 
             Assertions.assertNotNull(result);
             Assertions.assertEquals(template, result);
@@ -76,7 +75,7 @@ public class CampaignWorkflowTemplateDaoDynamoIT extends AbstractTestConfigurati
 
         try {
             CampaignWorkflowTemplateEntity result =
-                    campaignWorkflowTemplateDao.getByWorkflowId("missing-workflow").block(TIMEOUT);
+                    campaignWorkflowTemplateDao.getByWorkflowId("missing-workflow");
 
             Assertions.assertNull(result);
         } finally {
