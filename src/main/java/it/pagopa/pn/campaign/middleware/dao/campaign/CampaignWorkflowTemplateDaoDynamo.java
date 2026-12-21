@@ -3,13 +3,10 @@ package it.pagopa.pn.campaign.middleware.dao.campaign;
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignWorkflowTemplateEntity;
 import org.springframework.stereotype.Repository;
-import reactor.core.publisher.Mono;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
-import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
-import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
 
 import java.util.Optional;
 
@@ -27,12 +24,12 @@ public class CampaignWorkflowTemplateDaoDynamo implements CampaignWorkflowTempla
     }
 
     @Override
-    public Mono<CampaignWorkflowTemplateEntity> getByWorkflowId(String workflowId) {
+    public CampaignWorkflowTemplateEntity getByWorkflowId(String workflowId) {
         log.debug("getByWorkflowId {}", workflowId);
 
         Key key = Key.builder()
                 .partitionValue(workflowId)
                 .build();
-        return Mono.fromFuture(campaignTable.getItem(key));
+        return campaignTable.getItem(key).join();
     }
 }
