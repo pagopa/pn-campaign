@@ -6,15 +6,6 @@ info:
 paths: {}
 components:
   parameters:
-    SenderIdPath:
-      name: senderId
-      in: path
-      required: true
-      description: >-
-        Identificativo UUID dell'Ente mittente
-      schema:
-        type: string
-        format: uuid
 
     CampaignIdPath:
       name: campaignId

@@ -248,7 +248,7 @@ components:
           description: Titolo sintetico della campagna.
           type: string
           # wide range of characters
-          pattern: ^.*$
+          pattern: ^[ -~]*$
           maxLength: 256
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
@@ -261,12 +261,21 @@ components:
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         physicalAddressSearchConfiguration:
           $ref: "#/components/schemas/PhysicalAddressSearchConfigurationRequest"
 
@@ -339,12 +348,12 @@ components:
           description: Titolo sintetico della campagna.
           type: string
           # wide range of characters
-          pattern: ^.*$
+          pattern: ^[ -~]*$
           maxLength: 256
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
           type: string
-        contacts:
+        senderContacts:
           description: Recapiti dell'ente associati alla campagna.
           type: array
           items:
@@ -352,12 +361,21 @@ components:
         serviceId:
           description: Identificativo del servizio applicativo associato.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
 
     CampaignStatisticsResponse:
       type: object
