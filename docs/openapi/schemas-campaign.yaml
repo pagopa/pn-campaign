@@ -41,6 +41,8 @@ components:
           example: '2026-12-31T23:59:59Z'
         status:
           $ref: '#/components/schemas/CampaignStatus'
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
         serviceId:
           type: string
           description: Identificativo del servizio applicativo associato.
@@ -172,6 +174,26 @@ components:
         - CONCLUDED
       example: IN_PROGRESS
 
+    IOInfo:
+      type: object
+      description: Definizione delle informazioni riguardanti IO.
+      required:
+        - serviceId
+        - serviceName
+      properties:
+        serviceId:
+          type: string
+          description: Identificativo del servizio applicativo associato.
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        serviceName:
+          type: string
+          description: Nome del servizio applicativo associato.
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+
     CampaignSummary:
       type: object
       description: Modello minimale usato nella risposta di listing campagne.
@@ -258,12 +280,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Contact'
-        serviceId:
-          description: Identificativo del servizio applicativo associato.
-          type: string
-          # wide range of characters
-          pattern: ^[ -~]*$
-          maxLength: 256
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
@@ -358,12 +376,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Contact'
-        serviceId:
-          description: Identificativo del servizio applicativo associato.
-          type: string
-          # wide range of characters
-          pattern: ^[ -~]*$
-          maxLength: 256
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
