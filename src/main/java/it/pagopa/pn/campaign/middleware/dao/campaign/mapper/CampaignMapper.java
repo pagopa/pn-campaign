@@ -31,8 +31,12 @@ public final class CampaignMapper {
                 .status(entity.getStatus() == null
                         ? null
                         : it.pagopa.pn.campaign.model.CampaignStatus.valueOf(entity.getStatus().name()))
-                .serviceId(entity.getServiceId())
-                .serviceName(entity.getServiceName())
+                .ioIonfo(entity.getIoIonfo() == null
+                        ? null
+                        : IoIonfoInt.builder()
+                        .serviceId(entity.getIoIonfo().getServiceId())
+                        .serviceName(entity.getIoIonfo().getServiceName())
+                        .build())
                 .taxonomyCode(entity.getTaxonomyCode())
                 .workflow(entity.getWorkflow() == null
                         ? Collections.emptyList()
@@ -95,8 +99,12 @@ public final class CampaignMapper {
                 .status(dto.getStatus() == null
                         ? null
                         : CampaignStatus.valueOf(dto.getStatus().name()))
-                .serviceId(dto.getServiceId())
-                .serviceName(dto.getServiceName())
+                .ioIonfo(dto.getIoIonfo() == null
+                        ? null
+                        : IoIonfoEntity.builder()
+                .serviceId(dto.getIoIonfo().getServiceId())
+                .serviceName(dto.getIoIonfo().getServiceName())
+                .build())
                 .taxonomyCode(dto.getTaxonomyCode())
                 .workflow(dto.getWorkflow() == null
                         ? null

@@ -5,13 +5,7 @@ import it.pagopa.pn.campaign.LocalStackTestConfig;
 import it.pagopa.pn.campaign.MockAWSObjectsTestConfig;
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.CampaignDaoDynamo;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignChannel;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
 import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Assertions;
@@ -349,7 +343,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertEquals(SENDER_ID, result.getSenderId());
             Assertions.assertEquals("campaign-1", result.getCampaignId());
             Assertions.assertEquals(campaign.getTitle(), result.getTitle());
-            Assertions.assertEquals(campaign.getServiceName(), result.getServiceName());
+            Assertions.assertEquals(campaign.getIoIonfo().getServiceName(), result.getIoIonfo().getServiceName());
             Assertions.assertEquals(CampaignStatus.DRAFT, result.getStatus());
         } catch (Exception e) {
             fail(e);
@@ -508,8 +502,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         c.setStartDate(Instant.parse("2025-01-01T00:00:00Z"));
         c.setEndDate(Instant.parse("2025-12-31T00:00:00Z"));
         c.setStatus(CampaignStatus.DRAFT);
-        c.setServiceId("service-1");
-        c.setServiceName("service name");
+        c.setIoIonfo(new IoIonfoEntity("service-1", "service name"));
         c.setTaxonomyCode("010101P");
         c.setWorkflow(List.of(newWorkflow("workflow-" + campaignId)));
         return c;

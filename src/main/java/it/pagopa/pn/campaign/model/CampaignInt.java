@@ -20,8 +20,7 @@ public class CampaignInt {
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
     private CampaignStatus status;
-    private String serviceId;
     private List<WorkflowInt> workflow;
     private String taxonomyCode;
-    private String serviceName;
+    private IoIonfoInt ioIonfo;
 }
