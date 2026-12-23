@@ -3,13 +3,12 @@ info:
   title: Schemi comuni campagne
   version: '1.0.0'
   description: Schemi condivisi tra le API del microservizio pn-campaign.
-paths: {}
+paths: { }
 components:
   schemas:
     Campaign:
       type: object
       description: Campagna restituita dalle API, allineata all'entità Campaign.
-      ##toDo: rendiamo obbligatori tutti i campi o solo senderId e campaingId?
       required:
         - senderId
         - campaignId
@@ -21,7 +20,7 @@ components:
           example: 5b994d4a-0fa8-47ac-9c7b-354f1d44a1ce
         campaignId:
           type: string
-          description: Identificativo univoco della campagna e chiave di ordinamento.
+          description: Identificativo univoco della campagna e chiave di partizione.
           example: campaign-1
         title:
           type: string
@@ -42,43 +41,74 @@ components:
           example: '2026-12-31T23:59:59Z'
         status:
           $ref: '#/components/schemas/CampaignStatus'
-        senderContact:
-          type: string
-          description: Recapito del mittente associato alla campagna.
-          example: contact@example.com
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
         serviceId:
           type: string
           description: Identificativo del servizio applicativo associato.
-        serviceName:
-          type: string
-          description: Nome del servizio applicativo associato.
-        sensitiveContent:
-          type: boolean
-          description: Indica se la campagna tratta contenuti sensibili.
-        stopOnViewed:
-          type: boolean
-          description: Se true, il workflow si interrompe al primo evento di visualizzazione.
-        stopOnPaid:
-          type: boolean
-          description: Se true, il workflow si interrompe al primo evento di pagamento.
         taxonomyCode:
           type: string
           description: Codice di tassonomia associato alla campagna.
         workflow:
+          $ref: '#/components/schemas/Workflow'
+        senderContacts:
           type: array
-          description: Configurazione del workflow di invio della campagna.
+          description: Recapiti dell'ente associati alla campagna.
           items:
-            $ref: '#/components/schemas/Workflow'
+            $ref: '#/components/schemas/Contact'
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp di creazione della campagna.
+          example: '2026-01-15T10:00:00Z'
+        physicalAddressSearchConfiguration:
+          description: Configurazione che indica il criterio utilizzato per la ricerca degli indirizzi fisici.
+          allOf:
+            - $ref: "#/components/schemas/PhysicalAddressSearchConfigurationResponse"
 
-    ##toDo: su pn-delivery è censito come WorkflowEntity, qui posso censirlo solo come Workflow a livello di nomenclatura?
     Workflow:
+      type: object
+      description: Workflow associato alla campagna.
+      properties:
+        workflowId:
+          type: string
+          description: Identificativo del template di workflow.
+        stopOnViewed:
+          type: boolean
+          description: Se true, il workflow si interrompe se la comunicazione viene visualizzata.
+        stopOnPaid:
+          type: boolean
+          description: Se true, il workflow si interrompe se la comunicazione viene pagata.
+        steps:
+          type: array
+          description: Step del workflow.
+          items:
+            $ref: '#/components/schemas/WorkflowStep'
+
+    Contact:
+      type: object
+      description: Recapiti dell'ente associati alla campagna.
+      properties:
+        email:
+          type: string
+          description: Indirizzo email di contatto dell'ente.
+        pec:
+          type: string
+          description: Indirizzo PEC di contatto dell'ente.
+        phone:
+          type: string
+          description: Numero di telefono di contatto dell'ente.
+        web:
+          type: string
+          description: Sito web di contatto dell'ente.
+
+    WorkflowStep:
       type: object
       description: Definizione di uno step del workflow campagna.
       required:
         - channel
         - recipientType
         - desiredFeedback
-        - includeAttachment
       properties:
         channel:
           $ref: '#/components/schemas/ChannelType'
@@ -92,7 +122,7 @@ components:
             - PF
         timeout:
           type: string
-          description: Durata massima dello step in formato ISO-8601.
+          description: Timeout opzionale dello step; se presente deve essere una Duration ISO-8601.
           example: PT24H
         desiredFeedback:
           type: array
@@ -100,9 +130,9 @@ components:
           uniqueItems: true
           items:
             $ref: '#/components/schemas/DesiredFeedbackType'
-        includeAttachment:
+        sensitiveContent:
           type: boolean
-          description: Indica se nello step vanno inclusi gli allegati.
+          description: Indica se lo step gestisce contenuti sensibili.
           example: false
 
     ChannelType:
@@ -144,6 +174,83 @@ components:
         - CONCLUDED
       example: IN_PROGRESS
 
+    IOInfo:
+      type: object
+      description: Definizione delle informazioni riguardanti IO.
+      required:
+        - serviceId
+        - serviceName
+      properties:
+        serviceId:
+          type: string
+          description: Identificativo del servizio applicativo associato.
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        serviceName:
+          type: string
+          description: Nome del servizio applicativo associato.
+          # ASCII printable characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+
+    CampaignSummary:
+      type: object
+      description: Modello minimale usato nella risposta di listing campagne.
+      required:
+        - campaignId
+        - senderId
+        - title
+        - pfChannels
+        - pgChannels
+        - campaignStatus
+        - startDate
+        - endDate
+      properties:
+        campaignId:
+          type: string
+          description: Identificativo univoco della campagna.
+          example: campaign-1
+        senderId:
+          type: string
+          format: uuid
+          description: Identificativo UUID dell'Ente mittente.
+          example: 5b994d4a-0fa8-47ac-9c7b-354f1d44a1ce
+        title:
+          type: string
+          description: Titolo sintetico della campagna.
+          example: First campaign
+        pfChannels:
+          type: array
+          description: Elenco dei canali previsti per i destinatari persona fisica della campagna.
+          items:
+            $ref: '#/components/schemas/ChannelType'
+          example:
+            - IO
+            - SMS
+        pgChannels:
+          type: array
+          description: Elenco dei canali previsti per i destinatari persona giuridica della campagna.
+          items:
+            $ref: '#/components/schemas/ChannelType'
+          example:
+            - PEC
+            - ANALOG
+        campaignStatus:
+          allOf:
+            - $ref: '#/components/schemas/CampaignStatus'
+          example: IN_PROGRESS
+        startDate:
+          type: string
+          format: date-time
+          description: Data e ora di inizio campagna in formato UTC.
+          example: 2026-02-01T00:00:00Z
+        endDate:
+          type: string
+          format: date-time
+          description: Data e ora di fine campagna in formato UTC.
+          example: 2026-12-31T23:59:59Z
+
     NewCampaignRequestV1:
       description: I campi utilizzati per la creazione di una nuova Campagna.
       type: object
@@ -163,36 +270,279 @@ components:
           description: Titolo sintetico della campagna.
           type: string
           # wide range of characters
-          pattern: ^.*$
+          pattern: ^[ -~]*$
           maxLength: 256
         descriptionScope:
           description: Descrizione estesa dello scopo della campagna.
           type: string
-        senderContact:
-          description: Recapito del mittente associato alla campagna.
-          type: string
-          example: contact@example.com
-        serviceId:
-          description: Identificativo del servizio applicativo associato.
-          type: string
-        serviceName:
-          description: Nome del servizio applicativo associato.
-          type: string
-        sensitiveContent:
-          description: Indica se la campagna tratta contenuti sensibili.
-          type: boolean
+        senderContacts:
+          description: Recapiti dell'ente associati alla campagna.
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
         taxonomyCode:
           description: Codice di tassonomia associato alla campagna.
           type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
         workflowId:
           description: Identificativo del workflow associato alla campagna.
           type: string
-        workflowVersion:
-          description: Versione del workflow associato alla campagna.
-          type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        physicalAddressSearchConfiguration:
+          $ref: "#/components/schemas/PhysicalAddressSearchConfigurationRequest"
+
+    PhysicalAddressSearchMode:
+      type: string
+      description: >
+        Modalità di ricerca degli indirizzi fisici.
+
+        - `ONLY_SENDER` (Solo Ente Mittente):
+          - Fonte primaria: Recapito Speciale.
+          - Fallback: Nessuna.
+          - Caso di fallimento: Recapito Speciale assente o non postalizzabile.
+
+
+        - `SENDER_REGISTRIES` (Ente Mittente - Banche Dati, Default):
+          - Fonte primaria: Recapito Speciale.
+          - Fallback: Interrogazione Recapito Generale (ANPR / Infocamere) se la fonte primaria è assente o non postalizzabile.
+          - Caso di fallimento: Né la fonte primaria né quella di fallback restituiscono un indirizzo o questo non risulta postalizzabile.
+
+
+        - `REGISTRIES_SENDER` (Banche Dati - Ente Mittente):
+          - Fonte primaria: Recapito Generale (ANPR / Infocamere).
+          - Fallback: Utilizzo del Recapito Speciale (se valorizzato) qualora la fonte primaria risulti assente o non postalizzabile.
+          - Caso di fallimento: Né la fonte primaria né quella di fallback restituiscono un indirizzo o questo non risulta postalizzabile.
+      enum:
+        - ONLY_SENDER
+        - SENDER_REGISTRIES
+        - REGISTRIES_SENDER
+      default: SENDER_REGISTRIES
+      example: SENDER_REGISTRIES
+
+    PhysicalAddressSearchConfigurationRequest:
+      type: object
+      required:
+        - mode
+      properties:
+        mode:
+          $ref: "#/components/schemas/PhysicalAddressSearchMode"
+
+    PhysicalAddressSearchConfigurationResponse:
+      type: object
+      description: Configurazione che indica il criterio utilizzato per la ricerca degli indirizzi fisici.
+      required:
+        - mode
+        - sources
+      properties:
+        mode:
+          $ref: "#/components/schemas/PhysicalAddressSearchMode"
+        sources:
+          type: array
+          description: Fonti di ricerca derivate dalla modalità configurata.
+          items:
+            type: string
+            enum:
+              - GENERAL
+              - SPECIAL
 
     NewCampaignResponseV1:
       type: object
       allOf:
         - $ref: '#/components/schemas/Campaign'
         - type: object
+
+    UpdateOpenCampaignRequestV1:
+      description: Campi aggiornabili per la modifica di una campagna aperta.
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          description: Titolo sintetico della campagna.
+          type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        descriptionScope:
+          description: Descrizione estesa dello scopo della campagna.
+          type: string
+        senderContacts:
+          description: Recapiti dell'ente associati alla campagna.
+          type: array
+          items:
+            $ref: '#/components/schemas/Contact'
+        ioInfo:
+          $ref: '#/components/schemas/IOInfo'
+        taxonomyCode:
+          description: Codice di tassonomia associato alla campagna.
+          type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+        workflowId:
+          description: Identificativo del workflow associato alla campagna.
+          type: string
+          # wide range of characters
+          pattern: ^[ -~]*$
+          maxLength: 256
+
+    CampaignStatisticsResponse:
+      type: object
+      required:
+        - campaignId
+        - stats
+        - lastCompletedTimestamp
+      properties:
+        campaignId:
+          type: string
+          description: Campaign ID
+          example: CAMP-12345-2026
+        stats:
+          $ref: '#/components/schemas/CampaignStats'
+        lastCompletedTimestamp:
+          type: string
+          format: date-time
+          description: Ultimo aggiornamento (ISO 8601)
+          example: '2026-06-08T19:13:00Z'
+
+    CampaignStats:
+      type: object
+      description: Contatori aggregati della campagna
+      required:
+        - totalCount
+        - totalRefusedCount
+        - sentOnChannelCount
+        - deliveredCount
+        - undeliverableCount
+        - workflowDoneCount
+        - viewedCount
+        - paidCount
+        - sentOnChannel
+        - delivered
+        - viewed
+      properties:
+        totalCount:
+          type: integer
+          description: >
+            Numero di comunicazioni accettate (REQUEST_ACCEPTED). Non
+            rappresenta il totale di tutte le comunicazioni della campagna,
+            ma solo quelle accettate.
+          example: 150500
+        totalRefusedCount:
+          type: integer
+          description: Comunicazioni rifiutate (REQUEST_REFUSED)
+          example: 45
+        sentOnChannelCount:
+          type: integer
+          description: >
+            Numero di comunicazioni con almeno un invio, digitale o
+            analogico (SEND_DIGITAL_MESSAGE / SEND_ANALOG_MESSAGE)
+          example: 145500
+        deliveredCount:
+          type: integer
+          description: Numero di comunicazioni che hanno raggiunto il cittadino (REACHED)
+          example: 113210
+        undeliverableCount:
+          type: integer
+          description: Comunicazioni non consegnabili
+          example: 1000
+        workflowDoneCount:
+          type: integer
+          description: Comunicazioni che hanno completato il workflow (WORKFLOW_DONE)
+          example: 113210
+        viewedCount:
+          type: integer
+          description: Numero di comunicazioni visualizzate (IO + SEND)
+          example: 1000
+        paidCount:
+          type: integer
+          description: Comunicazioni pagate
+          example: 1000
+        sentOnChannel:
+          type: object
+          description: Dettaglio invii per canale
+          required:
+            - digital
+            - analog
+          properties:
+            digital:
+              type: object
+              description: Invii su canale digitale
+              required:
+                - IO
+                - EMAIL
+                - PEC
+                - SMS
+              properties:
+                IO:
+                  type: integer
+                  example: 85000
+                EMAIL:
+                  type: integer
+                  example: 40000
+                PEC:
+                  type: integer
+                  example: 10000
+                SMS:
+                  type: integer
+                  example: 15000
+            analog:
+              type: object
+              description: Invii su canale analogico
+              required:
+                - RS
+              properties:
+                RS:
+                  type: integer
+                  description: Raccomandata Semplice
+                  example: 500
+        delivered:
+          type: object
+          description: Dettaglio comunicazioni consegnate al destinatario, per canale
+          required:
+            - IO
+            - EMAIL
+            - PEC
+            - SMS
+            - ANALOG
+          properties:
+            IO:
+              type: integer
+              example: 72000
+            EMAIL:
+              type: integer
+              example: 31000
+            PEC:
+              type: integer
+              example: 9800
+            SMS:
+              type: integer
+              example: 12000
+            ANALOG:
+              type: integer
+              example: 410
+        viewed:
+          type: object
+          description: Dettaglio comunicazioni visualizzate, per canale di lettura
+          required:
+            - IO
+            - SEND
+            - firstViewedCount
+          properties:
+            IO:
+              type: integer
+              description: Comunicazioni lette da IO
+              example: 600
+            SEND:
+              type: integer
+              description: Comunicazioni lette da SEND
+              example: 400
+            firstViewedCount:
+              type: integer
+              description: Indica la somma totale delle prime visualizzazioni
+              example: 100
