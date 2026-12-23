@@ -1,0 +1,113 @@
+openapi: 3.0.3
+info:
+  termsOfService: https://termofservice.it
+  x-api-id: api-private-campaign
+  title: 'Piattaforma Notifiche: API private campagne'
+  x-summary: 'Piattaforma Notifiche: API private campagne'
+  version: '1.0.0'
+  description: >-
+    API private per consentire ai microservizi client di accedere al dettaglio
+    di una campagna tramite senderId e campaignId.
+  contact:
+    email: pn@pagopa.it
+  license:
+    name: Licenza di PN
+    url: 'https://da-definire/'
+
+servers:
+  - url: https://webapi.pn.pagopa.it
+    description: Ambiente di produzione
+  - url: https://webapi.uat.pn.pagopa.it
+    description: Ambiente di test
+  - url: https://webapi.dev.pn.pagopa.it
+    description: Ambiente di sviluppo
+
+tags:
+  - name: Campaigns
+    description: API private per l'accesso alle informazioni delle campagne da parte dei microservizi client
+
+paths:
+  /campaign-private/campaigns/{campaignId}:
+    get:
+      tags:
+        - Campaigns
+      summary: Recupera una campagna tramite le sue chiavi
+      description: >-
+        Recupera i dati della campagna identificata dalla coppia di chiavi
+        senderId e campaignId.
+      operationId: getCampaign
+      parameters:
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+        - $ref: './parameters-campaign.yaml#/components/parameters/StronglyParam'
+      responses:
+        '200':
+          description: Dettaglio della campagna
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './schemas-campaign.yaml#/components/schemas/Campaign'
+                  - type: object
+                    properties:
+                      digitalAddressSearchConfiguration:
+                        $ref: '#/components/schemas/DigitalAddressSearchConfigurationResponse'
+        '400':
+          description: Parametri non validi
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '404':
+          description: Campagna non trovata
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Errore interno
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+
+components:
+  schemas:
+    DigitalAddressSearchConfigurationResponse:
+      type: object
+      description: Configurazione delle sorgenti di ricerca dei recapiti digitali e dell'abilitazione SERCQ.
+      required:
+        - pec
+        - sms
+        - email
+        - sercqEnabled
+        - source
+      properties:
+        pec:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito PEC.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        sms:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito SMS.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        email:
+          type: array
+          description: Lista delle sorgenti di ricerca per il recapito Email.
+          items:
+            $ref: '#/components/schemas/DigitalAddressSource'
+        sercqEnabled:
+          type: boolean
+          description: Indica se la ricerca tramite SERCQ è abilitata.
+        source:
+          type: string
+          description: Sorgente di origine della configurazione dei recapiti digitali.
+
+    DigitalAddressSource:
+      type: string
+      description: Sorgente di ricerca per i recapiti digitali.
+      enum:
+        - SENDER
+        - SPECIAL
+        - PLATFORM
