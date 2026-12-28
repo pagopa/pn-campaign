@@ -2,13 +2,13 @@ package it.pagopa.pn.campaign.middleware.dao.campaign;
 
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignWorkflowTemplateEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.mapper.CampaignWorkflowTemplateMapper;
+import it.pagopa.pn.campaign.model.CampaignWorkflowTemplateInt;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
-
-import java.util.Optional;
 
 @Repository
 @lombok.CustomLog
@@ -24,12 +24,12 @@ public class CampaignWorkflowTemplateDaoDynamo implements CampaignWorkflowTempla
     }
 
     @Override
-    public CampaignWorkflowTemplateEntity getByWorkflowId(String workflowId) {
+    public CampaignWorkflowTemplateInt getByWorkflowId(String workflowId) {
         log.debug("getByWorkflowId {}", workflowId);
 
         Key key = Key.builder()
                 .partitionValue(workflowId)
                 .build();
-        return campaignTable.getItem(key).join();
+        return CampaignWorkflowTemplateMapper.toDto(campaignTable.getItem(key).join());
     }
 }

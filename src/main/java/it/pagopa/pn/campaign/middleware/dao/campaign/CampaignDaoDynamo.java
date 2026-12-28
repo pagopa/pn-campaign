@@ -5,13 +5,7 @@ import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Repository;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
-import software.amazon.awssdk.enhanced.dynamodb.Expression;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
-import software.amazon.awssdk.enhanced.dynamodb.Key;
-import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
+import software.amazon.awssdk.enhanced.dynamodb.*;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
 import software.amazon.awssdk.enhanced.dynamodb.model.PutItemEnhancedRequest;
 import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
@@ -23,7 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletionException;
 
 @Repository
 @lombok.CustomLog
@@ -48,14 +41,11 @@ public class CampaignDaoDynamo implements CampaignDao {
                 .build();
 
         try {
-            campaignTable.putItem(request).join();
-        } catch (CompletionException e) {
-            if (!(e.getCause() instanceof ConditionalCheckFailedException)) {
-                throw e;
-            }
+            campaignTable.putItem(request);
+        } catch (ConditionalCheckFailedException e) {
             log.warn("campaignId {} already exists, retrying once with a new one", campaign.getCampaignId());
             campaign.setCampaignId(UUID.randomUUID().toString());
-            campaignTable.putItem(request).join();
+            campaignTable.putItem(request);
         }
         return campaign;
     }

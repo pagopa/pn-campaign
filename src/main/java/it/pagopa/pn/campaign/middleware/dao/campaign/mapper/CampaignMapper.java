@@ -34,6 +34,7 @@ public final class CampaignMapper {
                 .serviceId(entity.getServiceId())
                 .serviceName(entity.getServiceName())
                 .taxonomyCode(entity.getTaxonomyCode())
+                .createdAt(entity.getCreatedAt())
                 .workflow(entity.getWorkflow() == null
                         ? Collections.emptyList()
                         : entity.getWorkflow().stream()
@@ -98,6 +99,7 @@ public final class CampaignMapper {
                 .serviceId(dto.getServiceId())
                 .serviceName(dto.getServiceName())
                 .taxonomyCode(dto.getTaxonomyCode())
+                .createdAt(dto.getCreatedAt())
                 .workflow(dto.getWorkflow() == null
                         ? null
                         : dto.getWorkflow().stream()

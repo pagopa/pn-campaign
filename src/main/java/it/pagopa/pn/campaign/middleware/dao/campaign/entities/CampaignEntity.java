@@ -52,5 +52,8 @@ public class CampaignEntity {
     @Getter(onMethod_ = {@DynamoDbAttribute("serviceName")})
     private String serviceName;
 
+    @Getter(onMethod_ = {@DynamoDbAttribute("createdAt")})
+    private Instant createdAt;
+
 }
 

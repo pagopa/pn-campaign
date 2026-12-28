@@ -1,8 +1,8 @@
 package it.pagopa.pn.campaign.middleware.dao.campaign;
 
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignWorkflowTemplateEntity;
+import it.pagopa.pn.campaign.model.CampaignWorkflowTemplateInt;
 
 public interface CampaignWorkflowTemplateDao {
 
-    CampaignWorkflowTemplateEntity getByWorkflowId(String workflowId);
+    CampaignWorkflowTemplateInt getByWorkflowId(String workflowId);
 }
