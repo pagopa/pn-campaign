@@ -7,10 +7,10 @@
 		<version>2.3.1-SPRINGBOOT3</version>
 		<relativePath />
 	</parent>
-	<artifactId>pn-template-ms-be</artifactId>
+	<artifactId>pn-campaign</artifactId>
 	<version>1.0.0-SNAPSHOT</version>
-	<name>pn-template-ms-be</name>
-	<description>A template for a PN Backend Microservice</description>
+	<name>pn-campaign</name>
+	<description>Manage campaigns</description>
 	<scm>
 		<connection>${git.conn}</connection>
 		<developerConnection>${git.devConn}</developerConnection>
@@ -60,6 +60,31 @@
 			<scope>test</scope>
 		</dependency>
 
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mock-server</groupId>
+			<artifactId>mockserver-junit-jupiter</artifactId>
+			<version>5.11.1</version>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>localstack</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
@@ -73,16 +98,6 @@
 							<JAVA_TOOL_OPTIONS>--add-modules=java.instrument --add-opens=java.base/java.lang=ALL-UNNAMED</JAVA_TOOL_OPTIONS>
 						</env>
 					</image>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<configuration>
-					<excludes>
-						<exclude>**/generated/**</exclude>
-						<exclude>**it/pagopa/pn/template/rest/v1/**</exclude>
-					</excludes>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -104,7 +119,7 @@
 								<importMapping>java.util.Date=java.time.Instant</importMapping>
 								<importMapping>Date=java.time.Instant</importMapping>
 							</importMappings>
-							<inputSpec>${project.basedir}/docs/openapi/pn-template.yaml</inputSpec>
+							<inputSpec>${project.basedir}/docs/openapi/pn-campaign.yaml</inputSpec>
 							<generatorName>spring</generatorName>
               				<library>spring-boot</library>
 							<generateApiDocumentation>false</generateApiDocumentation>
@@ -121,10 +136,10 @@
 								<reactive>true</reactive>
 								<skipDefaultInterface>false</skipDefaultInterface>
 								<useTags>true</useTags>
-								<basePackage>${project.groupId}.template.rest.v1</basePackage>
-								<modelPackage>${project.groupId}.template.rest.v1.dto</modelPackage>
-								<apiPackage>${project.groupId}.template.rest.v1.api</apiPackage>
-								<configPackage>${project.groupId}.template.rest.v1.config</configPackage>
+								<basePackage>${project.groupId}.campaign.rest.v1</basePackage>
+								<modelPackage>${project.groupId}.campaign.rest.v1.dto</modelPackage>
+								<apiPackage>${project.groupId}.campaign.rest.v1.api</apiPackage>
+								<configPackage>${project.groupId}.campaign.rest.v1.config</configPackage>
 							</configOptions>				
 						</configuration>
 					</execution>

@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  termsOfService: https://termofservice.it
+  x-api-id: api-internal-web-campaign
+  title: 'Piattaforma Notifiche: API web campagne'
+  x-summary: 'Piattaforma Notifiche: API web campagne'
+  version: '1.0.0'
+  description: >-
+    API web per consentire la consultazione delle statistiche di una campagna.
+  contact:
+    email: pn@pagopa.it
+  license:
+    name: Licenza di PN
+    url: 'https://da-definire/'
+
+servers:
+  - url: https://webapi.pn.pagopa.it
+    description: Ambiente di produzione
+  - url: https://webapi.uat.pn.pagopa.it
+    description: Ambiente di test
+  - url: https://webapi.dev.pn.pagopa.it
+    description: Ambiente di sviluppo
+
+tags:
+  - name: CampaignStatistics
+    description: API per la consultazione delle statistiche delle campagne
+
+paths:
+  /campaign/v1/campaigns/{campaignId}/statistics:
+    get:
+      summary: Recupera le statistiche di una campagna
+      description: >
+        Restituisce i contatori aggregati (accettate, inviate su canale,
+        consegnate, visualizzate, pagate, ecc.) associati a una specifica
+        campagna tramite il suo id
+      operationId: getCampaignStatistics
+      tags:
+        - CampaignStatistics
+      parameters:
+        - $ref: './remote-refs.yaml#/components/parameters/cxIdAuthFleet'
+        - $ref: './parameters-campaign.yaml#/components/parameters/CampaignIdPath'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: './schemas-campaign.yaml#/components/schemas/CampaignStatisticsResponse'
+        '404':
+          description: Campaign not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
+        '500':
+          description: Internal server error
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'remote-refs.yaml#/components/schemas/Problem'
