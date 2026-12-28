@@ -56,13 +56,12 @@ public class CampaignService {
         validateStepsOrder(template);
 
         boolean hasIoStep = template.getSteps().stream().anyMatch(s -> s.getChannel() == ChannelType.IO);
-        if (hasIoStep && (StringUtil.isNullOrEmpty(campaign.getServiceId()) || StringUtil.isNullOrEmpty(campaign.getServiceName()))) {
+        if (hasIoStep && (StringUtil.isNullOrEmpty(campaign.getIoIonfo().getServiceId()) || StringUtil.isNullOrEmpty(campaign.getIoIonfo().getServiceName()))) {
             throw error("Invalid input", "serviceId and serviceName are required when the workflow has an IO step",
                     HttpStatus.BAD_REQUEST, ERROR_CODE_SERVICE_ID_REQUIRED);
         }
 
         campaign.setCampaignId(UUID.randomUUID().toString());
-        campaign.setCreatedAt(Instant.now());
         campaign.setStatus(CampaignStatus.DRAFT);
         campaign.setSenderId(cxId);
         campaign.setWorkflow(List.of(WorkflowInt.builder()

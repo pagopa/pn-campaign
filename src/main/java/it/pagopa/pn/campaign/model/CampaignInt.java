@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -21,9 +20,7 @@ public class CampaignInt {
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
     private CampaignStatus status;
-    private String serviceId;
     private List<WorkflowInt> workflow;
     private String taxonomyCode;
-    private String serviceName;
-    private Instant createdAt;
+    private IoIonfoInt ioIonfo;
 }

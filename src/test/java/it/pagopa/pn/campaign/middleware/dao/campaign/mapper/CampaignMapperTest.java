@@ -1,12 +1,7 @@
 package it.pagopa.pn.campaign.middleware.dao.campaign.mapper;
 
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignChannel;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
 import it.pagopa.pn.campaign.model.*;
 import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Test;
@@ -65,8 +60,8 @@ class CampaignMapperTest {
         assertEquals(START.atOffset(ZoneOffset.UTC), dto.getStartDate());
         assertEquals(END.atOffset(ZoneOffset.UTC), dto.getEndDate());
         assertEquals(it.pagopa.pn.campaign.model.CampaignStatus.IN_PROGRESS, dto.getStatus());
-        assertEquals("service-1", dto.getServiceId());
-        assertEquals("service name", dto.getServiceName());
+        assertEquals("service-1", dto.getIoIonfo().getServiceId());
+        assertEquals("service name", dto.getIoIonfo().getServiceName());
         assertEquals("TAX-1", dto.getTaxonomyCode());
 
         assertEquals(1, dto.getWorkflow().size());
@@ -100,14 +95,14 @@ class CampaignMapperTest {
         entity.setStartDate(null);
         entity.setEndDate(null);
         entity.setStatus(null);
-        entity.setServiceName(null);
+        entity.setIoIonfo(null);
 
         CampaignInt dto = CampaignMapper.toDto(entity);
 
         assertNull(dto.getStartDate());
         assertNull(dto.getEndDate());
         assertNull(dto.getStatus());
-        assertNull(dto.getServiceName());
+        assertNull(dto.getIoIonfo());
     }
 
     @Test
@@ -215,8 +210,8 @@ class CampaignMapperTest {
         assertEquals(START, entity.getStartDate());
         assertEquals(END, entity.getEndDate());
         assertEquals(CampaignStatus.IN_PROGRESS, entity.getStatus());
-        assertEquals("service-1", entity.getServiceId());
-        assertEquals("service name", entity.getServiceName());
+        assertEquals("service-1", entity.getIoIonfo().getServiceId());
+        assertEquals("service name", entity.getIoIonfo().getServiceName());
         assertEquals("TAX-1", entity.getTaxonomyCode());
 
         assertEquals(1, entity.getWorkflow().size());
@@ -250,14 +245,14 @@ class CampaignMapperTest {
         dto.setStartDate(null);
         dto.setEndDate(null);
         dto.setStatus(null);
-        dto.setServiceName(null);
+        dto.setIoIonfo(null);
 
         CampaignEntity entity = CampaignMapper.toEntity(dto);
 
         assertNull(entity.getStartDate());
         assertNull(entity.getEndDate());
         assertNull(entity.getStatus());
-        assertNull(entity.getServiceName());
+        assertNull(entity.getIoIonfo());
     }
 
     @Test
@@ -453,8 +448,10 @@ class CampaignMapperTest {
                 .startDate(START)
                 .endDate(END)
                 .status(CampaignStatus.IN_PROGRESS)
-                .serviceId("service-1")
-                .serviceName("service name")
+                .ioIonfo(IoIonfoEntity.builder()
+                        .serviceId("service-1")
+                        .serviceName("service name")
+                        .build())
                 .taxonomyCode("TAX-1")
                 .workflow(List.of(workflow))
                 .build();
@@ -485,8 +482,10 @@ class CampaignMapperTest {
                 .startDate(START.atOffset(ZoneOffset.UTC))
                 .endDate(END.atOffset(ZoneOffset.UTC))
                 .status(it.pagopa.pn.campaign.model.CampaignStatus.IN_PROGRESS)
-                .serviceId("service-1")
-                .serviceName("service name")
+                .ioIonfo(IoIonfoInt.builder()
+                        .serviceId("service-1")
+                        .serviceName("service name")
+                        .build())
                 .taxonomyCode("TAX-1")
                 .workflow(List.of(workflow))
                 .build();

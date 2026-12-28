@@ -1,11 +1,10 @@
 package it.pagopa.pn.campaign.rest;
 
-import it.pagopa.pn.campaign.model.CampaignInt;
-import it.pagopa.pn.campaign.model.WorkflowDesiredFeedbackType;
-import it.pagopa.pn.campaign.model.WorkflowInt;
-import it.pagopa.pn.campaign.model.WorkflowStepInt;
+import it.pagopa.pn.campaign.model.*;
 import it.pagopa.pn.campaign.rest.v1.api.CampaignApi;
 import it.pagopa.pn.campaign.rest.v1.dto.*;
+import it.pagopa.pn.campaign.rest.v1.dto.CampaignStatus;
+import it.pagopa.pn.campaign.rest.v1.dto.ChannelType;
 import it.pagopa.pn.campaign.service.CampaignService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -45,8 +44,10 @@ public class CampaignController implements CampaignApi {
                 .title(request.getTitle())
                 .descriptionScope(request.getDescriptionScope())
                 .taxonomyCode(request.getTaxonomyCode())
-                .serviceId(ioInfo == null ? null : ioInfo.getServiceId())
-                .serviceName(ioInfo == null ? null : ioInfo.getServiceName())
+                .ioIonfo(IoIonfoInt.builder()
+                        .serviceId(ioInfo == null ? null : ioInfo.getServiceId())
+                        .serviceName(ioInfo == null ? null : ioInfo.getServiceName())
+                        .build())
                 .build();
     }
 
@@ -59,17 +60,15 @@ public class CampaignController implements CampaignApi {
         response.setStartDate(campaign.getStartDate() == null ? null : campaign.getStartDate().toInstant());
         response.setEndDate(campaign.getEndDate() == null ? null : campaign.getEndDate().toInstant());
         response.setStatus(campaign.getStatus() == null ? null : CampaignStatus.valueOf(campaign.getStatus().name()));
-        response.setServiceId(campaign.getServiceId());
         response.setTaxonomyCode(campaign.getTaxonomyCode());
-        response.setCreatedAt(campaign.getCreatedAt());
-        if (campaign.getServiceId() != null) {
+        if (campaign.getIoIonfo() != null) {
             IOInfo ioInfo = new IOInfo();
-            ioInfo.setServiceId(campaign.getServiceId());
-            ioInfo.setServiceName(campaign.getServiceName());
+            ioInfo.setServiceId(campaign.getIoIonfo().getServiceId());
+            ioInfo.setServiceName(campaign.getIoIonfo().getServiceName());
             response.setIoInfo(ioInfo);
         }
         if (campaign.getWorkflow() != null && !campaign.getWorkflow().isEmpty()) {
-            response.setWorkflow(toWorkflow(campaign.getWorkflow().get(0)));
+            response.setWorkflow(toWorkflow(campaign.getWorkflow().getFirst()));
         }
         return response;
     }

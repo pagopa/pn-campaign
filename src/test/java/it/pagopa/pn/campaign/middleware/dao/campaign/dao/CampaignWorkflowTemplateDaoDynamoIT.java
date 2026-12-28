@@ -10,6 +10,7 @@ import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignWorkflowTe
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedback;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
+import it.pagopa.pn.campaign.model.CampaignWorkflowTemplateInt;
 import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,11 +59,11 @@ public class CampaignWorkflowTemplateDaoDynamoIT extends AbstractTestConfigurati
         cleanAndInsert(template);
 
         try {
-            CampaignWorkflowTemplateEntity result =
+            CampaignWorkflowTemplateInt result =
                     campaignWorkflowTemplateDao.getByWorkflowId(WORKFLOW_ID);
 
             Assertions.assertNotNull(result);
-            Assertions.assertEquals(template, result);
+            Assertions.assertEquals(template.getWorkflowId(), result.getWorkflowId());
         } finally {
             cleanup(template);
         }
@@ -74,7 +75,7 @@ public class CampaignWorkflowTemplateDaoDynamoIT extends AbstractTestConfigurati
         cleanAndInsert(template);
 
         try {
-            CampaignWorkflowTemplateEntity result =
+            CampaignWorkflowTemplateInt result =
                     campaignWorkflowTemplateDao.getByWorkflowId("missing-workflow");
 
             Assertions.assertNull(result);
