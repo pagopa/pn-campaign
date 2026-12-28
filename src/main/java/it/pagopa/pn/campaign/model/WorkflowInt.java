@@ -12,8 +12,15 @@ import java.util.Set;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
+<<<<<<<< HEAD:src/main/java/it/pagopa/pn/campaign/model/WorkflowDto.java
 public class WorkflowDto {
     private String workflowId;
     private Set<WorkflowDesiredFeedbackType> desiredFeedback;
     private List<WorkflowStepDto> steps;
+========
+public class WorkflowInt {
+    private String workflowId;
+    private Set<WorkflowDesiredFeedbackType> desiredFeedback;
+    private List<WorkflowStepInt> steps;
+>>>>>>>> origin/feature/PN-22589:src/main/java/it/pagopa/pn/campaign/model/WorkflowInt.java
 }

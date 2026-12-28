@@ -13,7 +13,11 @@ import java.util.Set;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
+<<<<<<<< HEAD:src/main/java/it/pagopa/pn/campaign/model/WorkflowStepDto.java
 public class WorkflowStepDto {
+========
+public class WorkflowStepInt {
+>>>>>>>> origin/feature/PN-22589:src/main/java/it/pagopa/pn/campaign/model/WorkflowStepInt.java
     private ChannelType channel;
     private Set<RecipientTypeInt> recipientType;
     private Duration timeout;

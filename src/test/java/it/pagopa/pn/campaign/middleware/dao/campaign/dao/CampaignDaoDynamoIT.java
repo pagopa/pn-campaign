@@ -5,13 +5,7 @@ import it.pagopa.pn.campaign.LocalStackTestConfig;
 import it.pagopa.pn.campaign.MockAWSObjectsTestConfig;
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.CampaignDaoDynamo;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignChannel;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.StepDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowDesiredFeedback;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowEntity;
-import it.pagopa.pn.campaign.middleware.dao.campaign.entities.WorkflowStepEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.*;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
 import it.pagopa.pn.commons.utils.qr.models.RecipientTypeInt;
 import org.junit.jupiter.api.Assertions;
@@ -20,8 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
@@ -43,8 +37,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
-    private final Duration d = Duration.ofMillis(60000);
-
     private static final String SENDER_ID = "sender-it-1";
     private static final String OTHER_SENDER_ID = "sender-it-2";
 
@@ -52,16 +44,16 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
     private CampaignDaoDynamo campaignDao;
 
     @Autowired
-    private DynamoDbEnhancedAsyncClient dynamoDbEnhancedAsyncClient;
+    private DynamoDbEnhancedClient dynamoDbEnhancedClient;
 
     @Autowired
     private PnCampaignConfigs config;
 
-    private DynamoDbAsyncTable<CampaignEntity> testTable;
+    private DynamoDbTable<CampaignEntity> testTable;
 
     @BeforeEach
     void setup() {
-        testTable = dynamoDbEnhancedAsyncClient.table(
+        testTable = dynamoDbEnhancedClient.table(
                 config.getCampaignDAO().getCampaignsTableName(),
                 TableSchema.fromBean(CampaignEntity.class));
     }
@@ -80,7 +72,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 2, null).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 2, null);
 
             //Then
             Assertions.assertNotNull(result);
@@ -103,7 +95,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null);
 
             //Then
             Assertions.assertNotNull(result);
@@ -127,7 +119,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null);
 
             //Then
             Assertions.assertNotNull(result);
@@ -149,14 +141,14 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         try {
             //When
-            Page<CampaignEntity> result1 = campaignDao.getBySenderId(SENDER_ID, 2, null).block(d);
+            Page<CampaignEntity> result1 = campaignDao.getBySenderId(SENDER_ID, 2, null);
             Assertions.assertNotNull(result1);
             Assertions.assertNotNull(result1.lastEvaluatedKey());
             Assertions.assertEquals(2, result1.items().size());
 
             PnLastEvaluatedKey lastEvaluatedKey = new PnLastEvaluatedKey();
             lastEvaluatedKey.setInternalLastEvaluatedKey(result1.lastEvaluatedKey());
-            Page<CampaignEntity> result2 = campaignDao.getBySenderId(SENDER_ID, 2, lastEvaluatedKey).block(d);
+            Page<CampaignEntity> result2 = campaignDao.getBySenderId(SENDER_ID, 2, lastEvaluatedKey);
 
             //Then
             Assertions.assertNotNull(result2);
@@ -177,7 +169,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 1, null).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 1, null);
 
             //Then
             Assertions.assertNotNull(result);
@@ -203,7 +195,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             PnLastEvaluatedKey lastEvaluatedKey = null;
             int guard = 0;
             do {
-                Page<CampaignEntity> page = campaignDao.getBySenderId(SENDER_ID, 1, lastEvaluatedKey).block(d);
+                Page<CampaignEntity> page = campaignDao.getBySenderId(SENDER_ID, 1, lastEvaluatedKey);
                 Assertions.assertNotNull(page);
                 page.items().forEach(item -> collectedIds.add(item.getCampaignId()));
 
@@ -232,7 +224,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null);
 
             //Then
             Assertions.assertNotNull(result);
@@ -251,7 +243,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         cleanup(campaign);
 
         //When
-        Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null).block(d);
+        Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, null);
 
         //Then
         Assertions.assertNotNull(result);
@@ -271,7 +263,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey);
 
             //Then
             Assertions.assertNotNull(result);
@@ -294,7 +286,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey);
 
             //Then
             Assertions.assertNotNull(result);
@@ -320,7 +312,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey).block(d);
+            Page<CampaignEntity> result = campaignDao.getBySenderId(SENDER_ID, 10, lastEvaluatedKey);
 
             //Then
             Assertions.assertNotNull(result);
@@ -343,7 +335,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
 
             //Then
             Assertions.assertNotNull(result);
@@ -351,7 +343,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             Assertions.assertEquals(SENDER_ID, result.getSenderId());
             Assertions.assertEquals("campaign-1", result.getCampaignId());
             Assertions.assertEquals(campaign.getTitle(), result.getTitle());
-            Assertions.assertEquals(campaign.getServiceName(), result.getServiceName());
+            Assertions.assertEquals(campaign.getIoIonfo().getServiceName(), result.getIoIonfo().getServiceName());
             Assertions.assertEquals(CampaignStatus.DRAFT, result.getStatus());
         } catch (Exception e) {
             fail(e);
@@ -367,7 +359,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         cleanup(campaign);
 
         //When
-        CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+        CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
 
         //Then
         Assertions.assertNull(result);
@@ -381,7 +373,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID).block(d);
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID);
 
             //Then
             Assertions.assertNull(result);
@@ -401,8 +393,8 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result1 = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
-            CampaignEntity result2 = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID).block(d);
+            CampaignEntity result1 = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
+            CampaignEntity result2 = campaignDao.getByCampaignIdAndSenderId("campaign-1", OTHER_SENDER_ID);
 
             //Then
             Assertions.assertNotNull(result1);
@@ -431,7 +423,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
 
             //Then
             Assertions.assertNotNull(result);
@@ -466,7 +458,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
 
             //Then
             Assertions.assertNotNull(result);
@@ -486,7 +478,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
 
         //When
         try {
-            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID).block(d);
+            CampaignEntity result = campaignDao.getByCampaignIdAndSenderId("campaign-1", SENDER_ID);
 
             //Then
             Assertions.assertNotNull(result);
@@ -510,8 +502,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
         c.setStartDate(Instant.parse("2025-01-01T00:00:00Z"));
         c.setEndDate(Instant.parse("2025-12-31T00:00:00Z"));
         c.setStatus(CampaignStatus.DRAFT);
-        c.setServiceId("service-1");
-        c.setServiceName("service name");
+        c.setIoIonfo(new IoIonfoEntity("service-1", "service name"));
         c.setTaxonomyCode("010101P");
         c.setWorkflow(List.of(newWorkflow("workflow-" + campaignId)));
         return c;
@@ -542,7 +533,7 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
             }
         }
         for (CampaignEntity campaign : campaigns) {
-            testTable.putItem(campaign).join();
+            testTable.putItem(campaign);
         }
     }
 
@@ -561,6 +552,6 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                 .partitionValue(campaign.getSenderId())
                 .sortValue(campaign.getCampaignId())
                 .build();
-        testTable.deleteItem(key).join();
+        testTable.deleteItem(key);
     }
 }

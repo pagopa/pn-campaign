@@ -12,7 +12,7 @@ import java.util.List;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class Campaign {
+public class CampaignInt {
     private String campaignId;
     private String senderId;
     private String title;
@@ -20,8 +20,7 @@ public class Campaign {
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
     private CampaignStatus status;
-    private String serviceId;
-    private List<WorkflowDto> workflow;
+    private List<WorkflowInt> workflow;
     private String taxonomyCode;
-    private String serviceName;
+    private IoIonfoInt ioIonfo;
 }

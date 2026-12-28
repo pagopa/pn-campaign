@@ -5,9 +5,8 @@ import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Repository;
-import reactor.core.publisher.Mono;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
+import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
@@ -16,25 +15,26 @@ import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Repository
 @lombok.CustomLog
 public class CampaignDaoDynamo implements CampaignDao {
 
-    private final DynamoDbAsyncTable<CampaignEntity> campaignTable;
+    private final DynamoDbTable<CampaignEntity> campaignTable;
 
-    public CampaignDaoDynamo(DynamoDbEnhancedAsyncClient dynamoDbEnhancedAsyncClient,
+    public CampaignDaoDynamo(DynamoDbEnhancedClient dynamoDbEnhancedClient,
                              PnCampaignConfigs config) {
-        this.campaignTable = dynamoDbEnhancedAsyncClient.table(
+        this.campaignTable = dynamoDbEnhancedClient.table(
                 config.getCampaignDAO().getCampaignsTableName(),
                 TableSchema.fromBean(CampaignEntity.class));
     }
 
     @Override
-    public Mono<Page<CampaignEntity>> getBySenderId(String senderId,
-                                                    int size,
-                                                    @Nullable PnLastEvaluatedKey lastEvaluatedKey) {
+    public Page<CampaignEntity> getBySenderId(String senderId,
+                                              int size,
+                                              @Nullable PnLastEvaluatedKey lastEvaluatedKey) {
         log.debug("getBySenderId {}, size: {}, lek: {}", senderId, size, lastEvaluatedKey);
 
         Key key = Key.builder().partitionValue(senderId).build();
@@ -48,13 +48,18 @@ public class CampaignDaoDynamo implements CampaignDao {
                 .exclusiveStartKey(lastEvaluatedKeyGetBySenderId(lastEvaluatedKey))
                 .build();
 
-        return Mono.from(campaignTable.query(queryEnhancedRequest));
+        return campaignTable.query(queryEnhancedRequest)
+                .stream()
+                .findFirst()
+                .orElseGet(() -> Page.create(List.of()));
     }
 
     @Override
-    public Mono<CampaignEntity> getByCampaignIdAndSenderId(String campaignId, String senderId) {
+    public CampaignEntity getByCampaignIdAndSenderId(String campaignId, String senderId) {
+        log.debug("getByCampaignIdAndSenderId campaignId: {}, senderId: {}", campaignId, senderId);
+
         Key key = Key.builder().partitionValue(senderId).sortValue(campaignId).build();
-        return Mono.fromFuture(campaignTable.getItem(key));
+        return campaignTable.getItem(key);
     }
 
     private @Nullable Map<String, AttributeValue> lastEvaluatedKeyGetBySenderId(@Nullable PnLastEvaluatedKey lastEvaluatedKey) {
