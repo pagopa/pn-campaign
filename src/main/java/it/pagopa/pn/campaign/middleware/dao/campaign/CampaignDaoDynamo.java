@@ -2,14 +2,13 @@ package it.pagopa.pn.campaign.middleware.dao.campaign;
 
 import it.pagopa.pn.campaign.config.PnCampaignConfigs;
 import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignEntity;
+import it.pagopa.pn.campaign.middleware.dao.campaign.entities.CampaignStatus;
 import it.pagopa.pn.campaign.model.PnLastEvaluatedKey;
+import it.pagopa.pn.campaign.rest.v1.dto.Campaign;
 import jakarta.annotation.Nullable;
 import org.springframework.stereotype.Repository;
 import software.amazon.awssdk.enhanced.dynamodb.*;
-import software.amazon.awssdk.enhanced.dynamodb.model.Page;
-import software.amazon.awssdk.enhanced.dynamodb.model.PutItemEnhancedRequest;
-import software.amazon.awssdk.enhanced.dynamodb.model.QueryConditional;
-import software.amazon.awssdk.enhanced.dynamodb.model.QueryEnhancedRequest;
+import software.amazon.awssdk.enhanced.dynamodb.model.*;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
@@ -48,6 +47,36 @@ public class CampaignDaoDynamo implements CampaignDao {
             campaignTable.putItem(request);
         }
         return campaign;
+    }
+
+    @Override
+    public CampaignEntity updateCampaign(CampaignEntity campaign) {
+        UpdateItemEnhancedRequest<CampaignEntity> updateItemEnhancedRequest =
+                UpdateItemEnhancedRequest.builder(CampaignEntity.class)
+                        .item(campaign)
+                        .conditionExpression(existingCampaignWithStatus(CampaignStatus.DRAFT))
+                        .ignoreNulls(false)
+                        .build();
+        return campaignTable.updateItem(updateItemEnhancedRequest);
+    }
+
+    @Override
+    public CampaignEntity partialUpdateCampaign(CampaignEntity campaign, CampaignStatus currentStatus) {
+        UpdateItemEnhancedRequest<CampaignEntity> updateItemEnhancedRequest =
+                UpdateItemEnhancedRequest.builder(CampaignEntity.class)
+                        .item(campaign)
+                        .conditionExpression(existingCampaignWithStatus(currentStatus))
+                        .ignoreNulls(true)
+                        .build();
+        return campaignTable.updateItem(updateItemEnhancedRequest);
+    }
+
+    private static Expression existingCampaignWithStatus(CampaignStatus status) {
+        return Expression.builder()
+                .expression("attribute_exists(campaignId) AND #status = :currentStatus")
+                .expressionNames(Map.of("#status", "status"))
+                .expressionValues(Map.of(":currentStatus", AttributeValue.builder().s(status.name()).build()))
+                .build();
     }
 
     @Override

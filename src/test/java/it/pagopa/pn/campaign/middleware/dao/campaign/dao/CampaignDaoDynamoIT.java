@@ -20,6 +20,7 @@ import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 import software.amazon.awssdk.enhanced.dynamodb.model.Page;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
+import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -404,6 +405,68 @@ public class CampaignDaoDynamoIT extends AbstractTestConfiguration {
                     campaignDao.getByCampaignIdAndSenderId(result.getCampaignId(), SENDER_ID));
         } finally {
             cleanup(existingCampaign, newCampaign);
+        }
+    }
+
+    @Test
+    void updateCampaignRejectsNonDraftStoredStatus() {
+        String campaignId = "campaign-update-non-draft";
+        CampaignEntity existing = newCampaign(SENDER_ID, campaignId);
+        existing.setStatus(CampaignStatus.IN_PROGRESS);
+        CampaignEntity replacement = newCampaign(SENDER_ID, campaignId);
+        replacement.setTitle("Updated title");
+        cleanAndInsert(existing);
+
+        try {
+            Assertions.assertThrows(ConditionalCheckFailedException.class,
+                    () -> campaignDao.updateCampaign(replacement));
+            Assertions.assertEquals(existing, campaignDao.getByCampaignIdAndSenderId(campaignId, SENDER_ID));
+        } finally {
+            cleanup(existing);
+        }
+    }
+
+    @Test
+    void partialUpdateCampaignPersistsChangesWhenStatusMatches() {
+        String campaignId = "campaign-update";
+        CampaignEntity existing = newCampaign(SENDER_ID, campaignId);
+        CampaignEntity patch = CampaignEntity.builder()
+                .senderId(SENDER_ID)
+                .campaignId(campaignId)
+                .title("Updated title")
+                .status(CampaignStatus.IN_PROGRESS)
+                .build();
+        cleanAndInsert(existing);
+
+        try {
+            CampaignEntity updated = campaignDao.partialUpdateCampaign(patch, CampaignStatus.DRAFT);
+
+            existing.setTitle(patch.getTitle());
+            existing.setStatus(patch.getStatus());
+            Assertions.assertEquals(existing, updated);
+            Assertions.assertEquals(existing, campaignDao.getByCampaignIdAndSenderId(campaignId, SENDER_ID));
+        } finally {
+            cleanup(existing);
+        }
+    }
+
+    @Test
+    void partialUpdateCampaignLeavesCampaignUnchangedWhenStatusDoesNotMatch() {
+        String campaignId = "campaign-update-stale-status";
+        CampaignEntity existing = newCampaign(SENDER_ID, campaignId);
+        CampaignEntity patch = CampaignEntity.builder()
+                .senderId(SENDER_ID)
+                .campaignId(campaignId)
+                .title("Updated title")
+                .build();
+        cleanAndInsert(existing);
+
+        try {
+            Assertions.assertThrows(ConditionalCheckFailedException.class,
+                    () -> campaignDao.partialUpdateCampaign(patch, CampaignStatus.IN_PROGRESS));
+            Assertions.assertEquals(existing, campaignDao.getByCampaignIdAndSenderId(campaignId, SENDER_ID));
+        } finally {
+            cleanup(existing);
         }
     }
 
